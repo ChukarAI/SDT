@@ -481,6 +481,18 @@ is gated: reproduce the anchor on the fixed corpus first, and if the
 sequential form does not beat its anchor, error compensation closes
 and remaining compute is reserved for QAT.
 
+External context, approximate only. A public GGUF model card for
+Qwen3-1.7B (Xylolabs) reports mean KL divergence against the BF16
+reference on WikiText-2 for imatrix-calibrated production formats:
+Q2_K 0.535481 at 0.88 GB, IQ3_S 0.247392 at 1.00 GB, Q3_K_M
+0.173089 at 1.07 GB, and Q4_K_M 0.060707 at 1.28 GB. That protocol
+differs from ours in reference precision, evaluation text, and
+tooling, so the numbers are not directly comparable and no
+equal-protocol claim is made. Read only as a rough placement, the
+SDT point at KLD 0.38282 and about 0.83 GB sits better than Q2_K at
+smaller size, and weaker than IQ3_S. A protocol-matched comparison
+at equal total size remains missing (Section 10).
+
 ### 9.2 Why QAT is next, and what it needs
 
 Comparable published ternary models at this size rely on heavy
@@ -580,8 +592,9 @@ yet and none is claimed.
   a full benchmark run at hours of GPU time, but neither has happened.
 - No matched-format comparison. Protocol-matched KLD against
   production formats such as Q2_K and IQ2_M at equal total size does
-  not exist yet. Quality class statements relative to those formats
-  would be estimation and are not made.
+  not exist yet. The external GGUF numbers in Section 9.1 use a
+  different protocol and are placement context only, not a matched
+  comparison.
 - Eval slices at the new operating point are not reported separately.
   The headline KLD is dominated by the long-context slice; general
   and JSON and tool slices at the 0.38282 point, including the
@@ -661,6 +674,8 @@ not cited.
   measured in Section 8.
 - GPTQ: Accurate Post-Training Quantization for Generative
   Pre-trained Transformers.
+- Xylolabs Qwen3-1.7B GGUF model card, external KLD figures cited
+  in Section 9.1: https://huggingface.co/Xylolabs/Qwen3-1.7B-GGUF
 - Project-internal sources: SDT_SPEC.md; Phase-1 results; session
   logs of 2026-12-20 and 2026-12-21; surgery research note of
   2026-12-21; kernel co-design note of 2026-12-17; fixed-corpus
