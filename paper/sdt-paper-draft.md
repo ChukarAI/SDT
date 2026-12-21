@@ -1,0 +1,667 @@
+# Surgical Dual-Ternary (SDT): Dual Ternary Planes, an Honest Operating Point, and the Measured Floor of Post-Training Recovery on Qwen3-1.7B
+
+Nikan Wystaf, ChukarAI
+
+Draft, 2026-12-21. Code and raw results: https://github.com/ChukarAI/SDT
+
+Status of this draft: complete write-up of results measured so far.
+The release gate for the first public SDT model, KLD below 0.3 with
+perplexity and benchmark confirmation, has not been reached. No model
+is released with this draft. Missing measurements are listed in
+Section 10 and are not filled in by estimation anywhere in the text.
+
+## Abstract
+
+Pure 1.58-bit single-ternary post-training quantization (PTQ) degrades
+small language models severely, and the failure is asymmetric: prose
+can look acceptable while structured output, reasoning termination,
+and agentic loops collapse. Surgical Dual-Ternary (SDT) stores weights
+on ternary planes, a first plane T1 and a second plane T2, so that
+inference stays multiplier-free: a linear layer becomes additions and
+subtractions against the two planes plus per-group scales. The
+original hypothesis was surgical placement, T2 only on the matrices a
+sensitivity ranking identifies as most critical, at roughly 2.0 to
+2.6 body bits per weight (bpw). Phase-1 measurements on Qwen3-1.7B
+refuted the low-coverage form of that hypothesis: SDT lost to an
+equal-bpw INT4 control at 50 percent T2 coverage and only won
+decisively at 75 percent. The decisive correction came later. The
+vocabulary tensor is 18.1 percent of Qwen3-1.7B, and leaving it in
+FP16 while starving the body was the wrong operating point. Moving to
+100 percent T2 coverage with a compressed vocabulary tensor improved
+size and quality at once, from KLD 0.69633 at 5.3779 total bpw to
+0.43345 at 3.5627 total bpw with a 4-bit vocabulary, and 0.40526 with
+a 6-bit vocabulary. On-policy training of scales and norms only, with
+the checkpoint selected on a held-out split rather than on the
+evaluation itself, reached the current best honest point: KLD 0.38282
+against the FP16 teacher at 100 percent T2, 6-bit vocabulary, 3.947
+total bpw including vocabulary scale overhead. A long list of
+post-training levers was then tested and closed with published
+numbers: bias correction, CAT-Q style modulation, rotation
+preprocessing, Dynamic KL, straight-through block training, AYOT
+calibration, drift-only Hessian compensation, one-shot GPTAQ,
+one-shot Qronos adaptation, and RoleQ scale placement transferred
+without the rest of its pipeline. The goal set for this phase, KLD
+below 0.3 without quantization-aware training (QAT), was not reached.
+The measured evidence says the remaining gap is the part QAT is known
+to close, and a light QAT run, staged behind hard gates and dependent
+on sponsor compute, is the next step. A second branch, SDT for image
+generation models starting from a small open model, was recorded on
+2026-12-21 as future work.
+
+## 1. Timeline and provenance
+
+- 2026-12-06: the SDT idea is first formulated, in a working session
+  that produced the initial specification and experiment script.
+- 2026-12-07: the project starts formally. Specification, canonical
+  Phase-1 experiment, and collapse diagnostics are frozen as the
+  starting point.
+- 2026-12-07 to 2026-12-10: Phase-1 PTQ sweep on Qwen3-1.7B, error
+  analysis, literature review. Verdict: stop and rethink pure PTQ at
+  the original operating point.
+- 2026-12-17: kernel co-design requirement recorded from phone
+  bandwidth measurements (Section 9.3).
+- 2026-12-20: recovery probes. Dynamic KL, straight-through block
+  training, and the earlier forward-KL recipe all fail to beat their
+  same-session PTQ anchors. Rotation preprocessing is closed by a CPU
+  outlier measurement against a gate set in advance.
+- 2026-12-21: five measured sessions in one day. CAT-Q and on-policy
+  probes; LoRA and the operating-point sweep that moved the design to
+  full coverage with a compressed vocabulary; on-policy scale and
+  norm training; held-out scale training producing the best honest
+  point; large-Hessian and vocabulary-quantizer session; and the
+  fixed-corpus session that closed one-shot error compensation and
+  RoleQ placement alone. The below-0.3-without-QAT goal was set and
+  tested the same day. The image-model branch was recorded the same
+  day.
+
+Every session judged each arm only against the anchor of the same
+session and the same operating point, with a win gate of 0.002 KLD.
+Raw JSON per arm, including failed arms, is published in the
+repository under results/.
+
+## 2. Problem and hypothesis
+
+The target is local inference of 1.5B to 8B models on phones and
+consumer CPUs, where memory bandwidth and energy, not FLOPs, are the
+binding constraints. Ternary weights are attractive because the
+matrix product degenerates to additions and subtractions. The
+hypothesis was that sensitivity is concentrated: a minority of
+matrices accounts for most of the damage done by ternarization, so
+spending a second ternary plane only there buys most of the quality
+of full dual-ternary at a fraction of the size, without QAT.
+
+Three failure modes motivate the evaluation design, because
+perplexity alone does not see them: schema_break (structured output
+such as JSON or tool calls becomes invalid), thinking_burnout
+(reasoning does not terminate), and repetition_loop (degenerate
+looping).
+
+The long-term quality target is KLD at or below 0.09 against the
+full-precision teacher. The release gate for the first public model
+is weaker and explicit: KLD below 0.3, plus perplexity and benchmark
+confirmation, before any usable model is published. Research results,
+including negative ones, are published as they are measured.
+
+## 3. Method
+
+### 3.1 Formulation
+
+For a linear weight matrix W, the single-plane approximation is
+
+    What1 = alpha1 * T1 + beta * 1^T,   T1 in {-1, 0, +1},
+
+with per-group scale alpha1 greater than 0 (group size 128) and an
+optional per-row bias beta. Matrices selected for surgery receive a
+second plane:
+
+    What2 = alpha1 * T1 + alpha2 * T2 + beta * 1^T,   T2 in {-1, 0, +1}.
+
+Inference remains multiplier-free, reusing a ternary kernel twice:
+
+    y = alpha1 * (T1 x) + alpha2 * (T2 x) + beta * (sum_j x_j),
+
+where the input sum is computed once per layer. Norm layers are never
+quantized. The embedding and output head, tied in Qwen3-1.7B, were
+left in FP16 in Phase 1 and compressed as a separate vocabulary
+tensor in the later operating point (Section 5). Size is reported as
+total bpw over the whole model, including the vocabulary tensor and,
+from the Hessian session onward, its scale overhead. Body-only bpw is
+reported only where the original Phase-1 protocol used it, and is
+labelled as such.
+
+### 3.2 Scale ratio clamp
+
+Unconstrained fitting of (alpha1, alpha2) can drift to alpha2/alpha1
+near 0.5, where distinct level pairs collide and the 9 levels
+collapse to 5 to 7. SDT constrains
+
+    0.25 <= alpha2/alpha1 <= 0.44,
+
+where 1/3 gives 9 uniform levels and the range adapts to Gaussian
+weight distributions. This clamp is a fixed design invariant, not a
+tuned knob, and it was not changed in any session reported here.
+
+### 3.3 Fitting
+
+Two fitting modes are defined. Elastic mode fits and freezes the
+first plane, then fits the second on the residual, enabling tiered
+loading (base plane plus an optional boost pack). Joint mode assigns
+each weight to the nearest of the 9 levels, then refines
+(alpha1, alpha2) with a closed-form 2x2 least-squares step; it is
+more accurate and is the mode used in the measurements. Fitting
+combines joint assignment with GPTQ-style column-wise error diffusion
+over the frozen level grid, a diagonal-Hessian threshold search for
+the ternarization threshold, and the per-row bias. SwiGLU smoothing
+was evaluated and is off: it caused a catastrophic failure localized
+to one matrix (Section 4.2).
+
+### 3.4 Surgical selection: delta-KLD ranking
+
+The second plane is allocated by budget: t2_ratio is the fraction of
+target body parameters upgraded, at matrix granularity. Unstructured
+or scattered placement is forbidden by design: a bitmask costs about
+1.0 bpw and destroys SIMD throughput.
+
+Matrices are ranked by delta-KLD: the increase in mean KL divergence
+to the full-precision reference when that matrix alone is ternarized,
+measured on a calibration slice with structural and control tokens
+weighted 5x to 10x (JSON syntax, tool-call keys, reasoning and
+termination boundaries), because those tokens carry the failure modes
+of Section 2. Calibration and evaluation sets are disjoint, and a
+strict quarantine keeps all private benchmark material out of both.
+
+### 3.5 Recovery stage
+
+Pure PTQ does not reach the target, so a lightweight recovery stage
+is part of the design. It freezes the ternary codes and trains only
+continuous parameters: per-group scales, row biases, and norm gains,
+by distillation from the full-precision teacher on on-policy data,
+meaning continuations generated for the student's own prefixes.
+Section 6 reports what this stage actually delivered, including the
+variants that failed. LoRA adapters were tested as an alternative
+continuous parameterization and are reported in the same section.
+
+## 4. Phase 1: the low-coverage hypothesis fails
+
+### 4.1 Sweep against an equal-bpw INT4 control
+
+Model Qwen3-1.7B, FP16 weights, int8 per-token activations throughout
+(mandatory, matching W1.58A8 deployment reality), matrix granularity,
+joint mode, delta-KLD ranking, GPTQ diffusion on, smoothing off. KLD
+is teacher-forced forward KL to the FP reference over general, JSON
+and tool, and long-context slices. The vocabulary tensor is FP16 in
+this protocol, which is why total bpw is high; Section 5 corrects
+exactly this.
+
+| Config | Body bpw | Total bpw | KLD all | JSON | Long | Same top-P | Top-5 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| SDT 0% T2 | 1.732 | 2.594 | 7.54330 | 4.26186 | 8.85482 | 0.1973 | 0.2927 |
+| SDT 25% | 2.165 | 2.950 | 3.75876 | 2.39358 | 4.05339 | 0.3242 | 0.5458 |
+| INT4 eq 25% | 2.163 | 2.947 | 4.05625 | 2.34965 | 4.53205 | 0.2999 | 0.5033 |
+| SDT 50% | 2.597 | 3.303 | 2.43349 | 1.31500 | 2.59202 | 0.4760 | 0.7080 |
+| INT4 eq 50% | 2.597 | 3.304 | 2.03495 | 1.33090 | 2.03411 | 0.5228 | 0.7565 |
+| SDT 75% | 3.033 | 3.660 | 0.65112 | 0.51759 | 0.44885 | 0.7583 | 0.9235 |
+| INT4 eq 75% | 3.025 | 3.653 | 2.48406 | 1.64558 | 2.55303 | 0.4529 | 0.6624 |
+| SDT 100% | 3.457 | 4.007 | 0.35755 | 0.42072 | 0.22188 | 0.8294 | 0.9617 |
+
+Reading the table honestly:
+
+- The verdict was stop and rethink PTQ: even 100 percent dual-ternary
+  (KLD 0.35755 in this protocol) is far from the 0.09 target, so pure
+  PTQ is a ceiling measurement, not a product.
+- The 50 percent inversion is real. At equal bpw, INT4 beats SDT at
+  50 percent on KLD all, general, long, top-P, and top-5; SDT wins
+  only the JSON slice, narrowly. SDT wins narrowly at 25 percent and
+  wins every slice at 75 percent.
+- The INT4 baseline is non-monotonic in coverage while SDT KLD is
+  monotonic. SDT's advantage is layer-set dependent, not uniform.
+- Confound, disclosed: the surgical plan is ranked on the JSON slice,
+  and the INT4 baseline reuses SDT's plan instead of its own ranking,
+  so plan instability infects the baseline too. A later cycle must
+  give the baseline its own ranking.
+- KLD values across protocols are not directly comparable. The same
+  75 percent configuration measured 0.65112 here and 0.69633 as the
+  anchor of the 2026-12-21 sessions. Every later claim in this paper
+  is therefore judged only against its same-session anchor.
+
+### 4.2 Error analysis
+
+- Smoothing catastrophe. With SwiGLU smoothing on, 100 percent T2 KLD
+  was about 6.6, worse than 75 percent. Forensics localized it to a
+  single matrix, model.layers.2.mlp.down_proj; disabling smoothing
+  improved 100 percent KLD by more than an order of magnitude.
+  Smoothing stays off.
+- Where the inversion lives. At 50 percent, most of the INT4 gap is
+  in the long-context slice; the JSON slice, which the ranking
+  optimizes, is where SDT holds up. At 2.6 body bpw most weights
+  still live on 3 levels and INT4's 16-level grid wins wherever error
+  is diffuse; at 75 percent most weights have 9 adapted levels and
+  the crossover flips.
+- Ranking instability. The delta-KLD top-30 overlaps only 8 of 30
+  between ranking variants, and gate_proj, a quarter of body
+  parameters, is systematically deprioritized by delta-KLD. Whether
+  the 50 percent plan starves gate_proj cannot be proven from saved
+  files, because ranks 31 to 196 were not stored.
+- Tail concentration. The p99-to-mean KLD ratio grows with coverage:
+  as the mean improves, the remaining damage concentrates in fewer
+  tokens. Mean KLD alone understates harm.
+- Discreteness audit. An early GPTQ implementation bug passed weights
+  through unquantized and produced a flat KLD near 0.03 at every
+  ratio, which looked like a breakthrough and was an identity
+  function. The audit, distinct-level counts and discreteness
+  fraction, caught it. No number in this paper predates the fix, and
+  the audit runs before any quality number is read.
+
+## 5. The operating point was wrong
+
+The single largest measured improvement did not come from a new
+algorithm. It came from noticing that the budget was spent in the
+wrong place. The tied vocabulary tensor is 18.1 percent of
+Qwen3-1.7B. At 75 percent T2 coverage with an FP16 vocabulary, the
+model sat at KLD 0.69633 and 5.3779 total bpw: most of the bytes were
+in the one tensor that was never quantized, while a quarter of the
+body was starved on a single ternary plane.
+
+The sweep of 2026-12-21 moved coverage and vocabulary width together:
+
+| Operating point | Total bpw | KLD |
+|---|---:|---:|
+| 75% T2, FP16 vocabulary (old point) | 5.3779 | 0.69633 |
+| 100% T2, dual-ternary vocabulary | 3.3891 | 0.50332 |
+| 100% T2, 4-bit vocabulary | 3.5627 | 0.43345 |
+| 100% T2, 5-bit vocabulary, group 128 | about 3.74 | 0.40227 |
+| 100% T2, 6-bit vocabulary, group 128 | 3.9245 before scale overhead, 3.947 with | 0.40526 |
+| 100% T2, 8-bit vocabulary | 4.2862 | 0.39239 |
+
+Full coverage with a 4-bit vocabulary is smaller and better than the
+old point at once. Coverage of 87.5 percent was worse than 100
+percent at every vocabulary width tested, so the surgical allocation
+idea survives only in the weaker form that placement matters at the
+margin; at this model size, the winning point gives every matrix the
+second plane and spends the savings on compressing the vocabulary.
+The 6-bit vocabulary at group 128, anchor KLD 0.40526 reproduced
+exactly in three separate sessions, became the reference point for
+all later work. The 5-bit anchor measured slightly better in one
+session and the 8-bit point is better still but larger; the 6-bit
+point was kept as the anchor because its total size, 3.947 bpw with
+scale overhead counted, stays under 4 bpw with margin for the scale
+training of Section 6.
+
+Two accounting warnings belong here. First, early total-bpw figures
+omitted vocabulary scale overhead; the honest figure for the 6-bit
+point is 3.947 bpw, with symmetric scale overhead of 0.0226 bpw and
+asymmetric overhead of 0.0452 bpw. Second, many published low-bit
+results keep an FP16 head, which at this model size pushes a nominal
+3-bit body above 5 total bpw. Comparisons that do not count the head
+are not comparisons at equal size.
+
+## 6. Recovery: what training continuous parameters delivers
+
+### 6.1 On-policy scale and norm training
+
+Training only scales and norms, codes frozen, on on-policy teacher
+data, is the strongest recovery lever measured:
+
+- At the 4-bit vocabulary point: 0.43345 to 0.40586, a win of 0.028.
+- At the 6-bit vocabulary point: 0.40526 to 0.3738 in the first
+  session. That number is optimistic and is not the headline: the
+  checkpoint was selected on the evaluation itself.
+- Repeated with checkpoint selection on a held-out split (432 train
+  and 48 held-out on-policy texts), base learning rate, 900-step
+  schedule with early stop: 0.38282, a win of 0.02244 against the
+  0.40526 anchor. This is the best honest point of the project.
+- The same protocol at lower learning rate gave 0.39093; at higher
+  rate it diverged to 0.41756 and was rejected; adding 30 percent
+  auxiliary corpus data gave 0.40803 and was rejected. At the 5-bit
+  point the win was small (0.40227 to 0.39900); at 4-bit group 256
+  and 6-bit group 64 scale training made things worse (0.45292 and
+  0.41798 against their anchors) and those configurations were
+  rejected. Group 128 at 6-bit remains the configuration that works.
+
+### 6.2 LoRA adapters
+
+LoRA was tested at both operating points. Rank 64 reached 0.670 at
+the old 75 percent point, 0.41478 at the 4-bit vocabulary point, and
+0.39522 at the 6-bit point; rank 128 reached 0.424 and 0.387 at the
+4-bit and 6-bit points. A 4-bit adapter at 0.40891 beat its FP16
+adapter counterpart, which is a storage-relevant result if adapters
+are ever shipped. Two findings close the adapter path as the main
+route: LoRA diverges past an early optimum at every learning rate
+tested, so early stopping is essential and fragile; and merging the
+adapter back into the dual-ternary grid by requantization gave
+0.44591, worse than the anchor. That path is closed. Combining scale
+training with a rank-128 adapter at the 6-bit point gave 0.384,
+worse than scale training alone in the same session: the adapter
+disturbs the scale optimum. Scale and norm training beat LoRA, and
+combining them gave no extra gain.
+
+### 6.3 On-policy pilot and its non-replication
+
+An earlier on-policy pilot at the old operating point reached 0.68815
+against the 0.69633 anchor, a win above the 0.002 gate. Two follow-up
+rounds measured 0.69969 and 0.72090 and did not replicate it. The
+pilot is reported because it motivated the scale-training protocol of
+Section 6.1, not as a result in its own right.
+
+## 7. Calibration, vocabulary quantizer, and measurement integrity
+
+### 7.1 Large Hessian calibration
+
+The anchors were built with small calibration, on the order of a few
+thousand tokens. Rebuilding with a large calibration bank of 45,325
+tokens moved the 6-bit anchor from 0.40526 to 0.39871, a win of
+0.00655: real, and much smaller than the 0.02 to 0.08 the literature
+suggested. Adding an asymmetric, clip-searched vocabulary quantizer
+gave 0.39840, the best anchor measured, a further 0.00031 and below
+the win gate. At 4-bit vocabulary the same quantizer upgrade was
+worth much more: 0.40469 against 0.43345 for symmetric absmax. The
+vocabulary quantizer matters most exactly where the vocabulary is
+narrowest.
+
+Two warnings came out of this session. Scale training on the large
+bank worsened canonical KLD to 0.44043 despite better held-out
+numbers, and the same held-out versus canonical disagreement repeated
+in the next session at larger size (held-out improving while
+canonical KLD reached 0.42541, worse than its anchor). Held-out
+selection is necessary, as Section 6.1 shows, but the current
+held-out split is not a reliable proxy for the canonical evaluation
+in every configuration, and that disagreement is unresolved.
+Separately, an FP16-activation evaluation priced the activation
+quantization floor: 0.38396 against the 0.40526 anchor, so int8
+per-token activation quantization costs about 0.021 KLD at this
+point. That is a ceiling on what activation-side work could return,
+not a plan.
+
+### 7.2 The fixed corpus
+
+In the Hessian session the large-bank anchor measured 0.39871 in the
+main run and 0.41327 in a continuation run. The calibration corpus
+was being rebuilt by streaming public datasets on every run: a seed
+fixed the shuffle, but dataset versions were not pinned, stream order
+was not fixed, a failing source silently changed the composition, and
+no hash of the texts was recorded. Differences near 0.015 KLD cannot
+be trusted under those conditions. The fix is a materialized snapshot
+with content hashes: 192 selected texts from 208 records, SHA-256 per
+text and a final corpus hash,
+6b149409c1df5f690728cd8a71d6cdc9458b8abc681f6f5000af843f2cfda04e,
+loaded from disk with every hash verified and a hard stop on any
+mismatch. On the fixed corpus both anchors reproduced exactly,
+0.40526 and 0.39871, which shows the fixed corpus matches the first
+Hessian run and that the continuation difference came from the
+streaming rebuild or run order. Every future session asserts this
+hash before any arm runs. One honest caveat remains: token counts and
+source composition were identical in the two Hessian runs, so the
+corpus may in fact have been the same and the difference may have
+come from model state or arm order. The snapshot removes the variable
+and makes the question decidable; it does not by itself prove which
+cause produced the 0.41327 reading.
+
+### 7.3 The TF32 artifact
+
+In the first attempt of the fixed-corpus session, TF32 matrix
+multiplication was enabled and the anchor read 0.38042 instead of
+0.40526, with the large bank at 0.41787 instead of 0.39871. With
+TF32 disabled both numbers returned exactly. Approximate matmul is
+not admissible for KLD comparisons at this scale, and the 0.38042
+reading is invalid and is not used anywhere in this paper. It is
+recorded here because it was briefly reported as an improvement
+before the cause was found, and the correction belongs in the same
+document as the claim. Future sessions assert TF32 is off, assert the
+corpus hash, and reproduce the anchor before spending on any arm.
+
+## 8. Closed paths
+
+Negative results are results. Each path below was measured against
+its same-session anchor with the 0.002 win gate and is closed in the
+form tested. Raw numbers are published per arm.
+
+| Path | Measured outcome | Verdict |
+|---|---|---|
+| Bias correction | Best held-out variant 0.74747 against anchor 0.69633; full shrink collapsed to 26.40 | Closed |
+| CAT-Q style modulation, no LoRA | 0.95048, 0.69954, 0.73922 in three runs against 0.69633 | No gain, closed |
+| Official CAT-Q checkpoint, for reference | 0.85330 at body 2.125 bpw, FP16 activations; its released config contains a rank-64 LoRA absent from the paper description | Reference only, not comparable at equal size |
+| Rotation preprocessing | CPU outlier measurement: median rotated-to-raw ternary MSE ratio about 0.944, missing the pre-set gate of 0.85 or lower | Closed before GPU spend |
+| Dynamic KL recovery | 0.92147 against PTQ 0.72821 | Worse, closed |
+| Straight-through block training (Stage B) | 1.07116 against PTQ 0.72763 | Worse, closed |
+| Forward-KL recovery recipe | 0.85838 against PTQ 0.72763; an earlier 0.740 result did not reproduce | Closed |
+| AYOT calibration | 0.618 at 4-bit vocabulary, 0.593 at 6-bit, about 0.18 worse than anchors | Closed with existing traces |
+| Drift-only Hessian compensation | Anchor 0.42597, worse than both banks; scale training on it 0.40327 | Closed |
+| Merged adapter requantization | 0.44591 against the 4-bit anchor 0.43345 | Closed |
+| One-shot GPTAQ | Gamma 0.1: 0.43818; 0.25: 0.44327; 0.5: 0.71348; 1.0: 4.20323, against large-bank anchor 0.39871 | Closed in one-shot form |
+| One-shot Qronos adaptation | Gamma 0.1: 0.45670; 0.25: 0.50254; 1.0: 4.51075 | Closed in one-shot form |
+| RoleQ scale placement alone | KLD 3.23931, full collapse; scale overhead fell from 0.205 to 0.013 bpw | Closed as a transfer without the rest of its pipeline |
+
+Three of these deserve a sentence each. The one-shot error
+compensation forms applied a shifted target, built from full-bank
+drift statistics, to all layers at once: every layer tried to
+compensate the accumulated drift of all previous layers in a single
+step, and the corrections compounded. Mean target displacement at
+full gamma was 38.7 percent of mean absolute weight, which is not a
+correction but a different model. This closes the one-shot form, not
+the sequential form, in which drift is recomputed after each block is
+replaced; that form is prepared and untested (Section 9.1). The
+RoleQ result refutes transferring role-aligned scale placement alone
+onto this dual-ternary grid; it does not refute RoleQ, whose published
+pipeline also includes a learned rotation and frozen-code scale
+distillation, neither of which was present here. The CAT-Q reference
+number is not a defeat at equal size: it is a pure ternary model at
+lower body bpw with FP16 activations, and no equal-size, equal-eval
+comparison exists yet.
+
+## 9. Discussion
+
+### 9.1 The measured floor and the below-0.3 question
+
+The goal for this phase was KLD below 0.3 without QAT. It was not
+reached. The best honest point is 0.38282, and the levers that
+remained after it each returned less than hoped: large Hessian
+calibration 0.00655 on the anchor, vocabulary quantizer upgrade
+0.00031 at 6-bit, and error compensation in one-shot form negative.
+A literature review found no verified 2025 to 2026 PTQ paper that is
+near-lossless at a true total of 3 to 4 bpw on Qwen models of 1B to
+4B with comparable KLD evidence; good published numbers usually carry
+an FP16 vocabulary head that pushes total size above 5 bpw. On the
+evidence measured here, the honest floor without QAT is in the low
+to mid 0.30s if sequential error compensation works, and below 0.3
+without QAT is possible but not the base case. The 0.09 long-term
+target is out of reach without QAT.
+
+Sequential GPTAQ, block by block with drift recomputed after each
+replacement, per-layer gamma chosen on held-out calibration columns
+and capped at 0.25, a target-displacement budget with automatic
+gamma halving, per-layer rollback if the held-out objective worsens,
+and a checkpoint after every block, is implemented and unit-tested on
+CPU. On a synthetic 8-layer chain its final output error was about a
+third of plain GPTQ and of the one-shot form, reproducing the
+qualitative pattern of the real session. A synthetic number is not a
+KLD promise. Recent published analysis also warns that when the codec
+is already strong, the compensable fraction of propagated error can
+fall to 6 to 8 percent, so the expected gain is modest and the run
+is gated: reproduce the anchor on the fixed corpus first, and if the
+sequential form does not beat its anchor, error compensation closes
+and remaining compute is reserved for QAT.
+
+### 9.2 Why QAT is next, and what it needs
+
+Comparable published ternary models at this size rely on heavy
+retraining whose recipe is not public. SDT differs by keeping the
+dual-plane format and the ready-made base model, so a light QAT stage
+only has to teach scales, norms, and a small set of continuous
+parameters to live inside the format, starting from the 0.38282 point
+instead of from scratch. Published evidence that QAT from a
+pretrained checkpoint can be cheap exists for a 1.3B ternary model
+trained with distillation on about 100M tokens, a few GPU-hours on
+one high-end card. The plan is staged with hard gates: freeze and
+assert the corpus and reproduce the anchor before any training spend;
+run the sequential compensation session; then light QAT from the best
+post-training point, scales and norms first, codes frozen, early stop
+on held-out KLD, with a KLD report after every stage and a hard stop
+if a stage misses its gate. If KLD goes below 0.3, perplexity,
+benchmark, and matched-format comparisons follow before any model
+release. If it does not, the full result is published and the
+measured floor is stated plainly. This step depends on sponsor
+compute; the ask, evidence table, and gates are prepared, and public
+credit is given only after support has landed and been used. No
+sponsor is named in this draft.
+
+### 9.3 Kernel co-design
+
+Low bits do not automatically mean fast. Measured on a consumer
+phone, a 521 MB ternary 2B model decoded at 6.3 tokens per second,
+about 3.3 GB/s effective memory read, while a 1.02 GB Q4_K_M model
+sustained 11.4 tokens per second, about 11.6 GB/s. The current
+ternary kernel uses roughly a quarter of achievable bandwidth; the
+bottleneck is compute and weight unpacking, not memory. The SDT
+format is therefore co-designed with the phone kernel: block layout
+matched to a lookup-table kernel using addition and subtraction,
+never unpacking to float, int8 activations, NEON instructions,
+fusion, and cache tiling. The engine must support the 6-bit
+vocabulary tensor and per-group scales of the current operating
+point. The packed layout is deliberately not frozen until a kernel
+prototype produces bandwidth numbers on the target phone and the
+quality gate is passed. No SDT speed claim is made in this paper.
+
+### 9.4 Prior-art positioning
+
+SDT is not the first dual-ternary or sensitivity-placed design.
+RoleQ is the closest prior art: role-aligned scales, ternary GPTQ,
+frozen-code scale distillation, and an optional sparse second ternary
+plane placed by Fisher saliency; at 2.16 bpw on Qwen3-8B it reports
+MMLU 62.8 against 76.8 at full precision. Its findings corroborate
+the Phase-1 inversion: near 2 bpw, ternary plus planes barely beats
+INT2, and error-magnitude rankings fail where loss-sensitivity
+rankings succeed. Delta-KLD is closer to the error-magnitude family,
+which is a stated risk to the ranking choice, and the move to full
+coverage makes the ranking less load-bearing than originally
+designed. Dense dual-ternary decomposition at about 3.42 bpw is the
+baseline SDT sparsifies. GPTAQ (ICML 2025) and Qronos (ICLR 2026) are
+the error-compensation family tested in Section 8 in one-shot form;
+LoaQ extends the same idea to sub-block output approximation and is
+untested here. CAT-Q is the strongest published ternary PTQ baseline
+and has not been measured on this evaluation at equal size. SDT's
+distinguishing combination, as measured rather than as designed, is:
+full dual-ternary body with a compressed vocabulary tensor counted
+honestly in total bpw, the anti-collapse scale-ratio clamp,
+held-out-selected scale and norm training, an equal-bpw INT4 control
+in Phase 1, KLD with tail behaviour as the headline metric, published
+negative results with the same detail as wins, and a kernel
+co-design constraint from phone bandwidth measurements.
+
+### 9.5 Future work: image generation models
+
+The dual-ternary format and surgical second plane are
+architecture-agnostic, and diffusion transformers are a planned
+target after the text model reaches its quality gate. This direction
+was recorded on 2026-12-21. The chosen first probe target is Iris-3B,
+a 3B open image model under a permissive license, chosen over larger
+alternatives because it is the smallest production-class candidate
+and has not, to our knowledge, been ternarized. At 3.5 to 4 bpw a 3B
+model would occupy roughly 1.3 to 1.5 GB, against about 3 GB at FP8
+and 6 GB at FP16, which would make it usable on laptops without a
+discrete GPU and on mid-range phones if a lookup-table kernel
+sustains bandwidth; those size figures are arithmetic, and no speed
+figure is claimed before measurement. The order of work is fixed:
+text model below the 0.3 gate first, then a quality probe of SDT on
+the image model against its original and against existing ternary
+image models, and only then fine-tuning and distillation, which the
+project's designer can direct with graphic-design judgement and data.
+An SDT image model would then be a ChukarAI model in its own right,
+not only a compressed copy of another model. No image result exists
+yet and none is claimed.
+
+## 10. Limitations and missing measurements
+
+- No perplexity. WikiText-2 perplexity at the current operating
+  point has not been measured. KLD does not convert to perplexity.
+- No benchmark scores. MMLU or equivalent, and the project's own
+  benchmark suite, have not been run on an exported SDT model. The
+  model has not been exported to a runnable format yet; export,
+  loader, and correctness testing are estimated at hours of work, and
+  a full benchmark run at hours of GPU time, but neither has happened.
+- No matched-format comparison. Protocol-matched KLD against
+  production formats such as Q2_K and IQ2_M at equal total size does
+  not exist yet. Quality class statements relative to those formats
+  would be estimation and are not made.
+- Eval slices at the new operating point are not reported separately.
+  The headline KLD is dominated by the long-context slice; general
+  and JSON and tool slices at the 0.38282 point, including the
+  schema_break, thinking_burnout, and repetition_loop diagnostics the
+  format was designed around, still need to be measured and reported.
+  The small eval, under two thousand tokens in Phase 1 slices, makes
+  p99 and max directional.
+- Held-out versus canonical disagreement is unresolved (Section 7.1).
+  Checkpoint selection on held-out data is more honest than selection
+  on the evaluation, and it produced the headline point, but in two
+  later configurations held-out improvement accompanied canonical
+  worsening. A larger, fixed held-out set aligned with the canonical
+  slices is needed before QAT checkpoint selection can be trusted.
+- One model, one size. All headline evidence is Qwen3-1.7B. A
+  Qwen3-4B PTQ scaling run was queued and had not returned a result
+  at the time of writing, and the vocabulary operating point has not
+  been tested at 4B. Nothing here licenses claims about other sizes,
+  families, or mixture-of-experts models.
+- Baseline fairness. The Phase-1 INT4 control reuses SDT's layer plan
+  instead of its own ranking, and CAT-Q has not been measured on this
+  evaluation at equal total size.
+- No speed measurement. No SDT kernel number exists. The phone
+  figures in Section 9.3 are measurements of other models used as a
+  design constraint, not SDT results.
+- Elastic mode is unmeasured. The tiered-loading variant is defined
+  and its ablation has not been run.
+- Compute accounting. Session costs were tracked per session against
+  caps, but exact final billing, including tax, was higher than the
+  running estimates used during the sessions. Cost figures in session
+  logs are therefore approximate and no cost-efficiency claim is made
+  in this paper.
+
+## 11. Conclusion
+
+SDT began as a surgical allocation hypothesis and was corrected by
+measurement twice: low second-plane coverage loses to INT4 at equal
+size, and an FP16 vocabulary tensor was consuming the budget the body
+needed. At the corrected operating point, full dual-ternary coverage
+with a 6-bit vocabulary at 3.947 total bpw, held-out-selected scale
+and norm training reaches KLD 0.38282 against the FP16 teacher. A
+broad set of post-training levers was tested and closed with
+published numbers, the calibration corpus was frozen with verifiable
+hashes, and two measurement artifacts, streaming-corpus drift and
+TF32 matmul, were caught, corrected, and recorded. KLD below 0.3
+without QAT was the goal for this phase and was not reached. The next
+step is a gated light QAT run dependent on sponsor compute, preceded
+by the prepared sequential error-compensation session, followed by
+perplexity, benchmark, and matched-format measurement before any
+model release. The image-model branch is recorded as future work
+behind the text quality gate.
+
+## 12. Reproducibility
+
+Code, specification, session logs, and raw JSON per arm, including
+failed arms, are in the public repository under an Apache-2.0
+license: https://github.com/ChukarAI/SDT. Results are grouped by
+session date under results/. The fixed calibration corpus snapshot
+and its hash are recorded in Section 7.2. Judgement rule for every
+arm: same-session, same-operating-point anchor, win gate 0.002 KLD,
+held-out checkpoint selection where training is involved, TF32 off,
+discreteness audit before any quality number is read.
+
+## References
+
+Named works discussed in the text. Only identifiers verified during
+the project's literature review are given; unverified identifiers are
+not cited.
+
+- GPTAQ: Efficient Finetuning-Free Quantization for Asymmetric
+  Calibration. ICML 2025.
+- Qronos: Correcting the Past by Shaping the Future in Post-Training
+  Quantization. ICLR 2026.
+- RoleQ: Role-Aligned Scales for Converting Language Models to
+  Ternary. arXiv:2610.21808, submitted 2026-10-15.
+- LoaQ: Layer-wise Output Approximation Quantization.
+- CAT-Q, ternary PTQ with learnable modulation; official checkpoint
+  measured in Section 8.
+- GPTQ: Accurate Post-Training Quantization for Generative
+  Pre-trained Transformers.
+- Project-internal sources: SDT_SPEC.md; Phase-1 results; session
+  logs of 2026-12-20 and 2026-12-21; surgery research note of
+  2026-12-21; kernel co-design note of 2026-12-17; fixed-corpus
+  documentation; sequential GPTAQ preparation note.

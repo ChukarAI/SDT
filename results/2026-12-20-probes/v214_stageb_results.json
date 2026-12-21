@@ -1,0 +1,3686 @@
+{
+  "schema_version": "sdt_plus_v1",
+  "timestamp_utc": "2026-12-20T06:53:01Z",
+  "has_external_collapse_diagnostics": true,
+  "config": {
+    "model_id": "Qwen/Qwen3-1.7B",
+    "dtype": "fp16",
+    "group_size": 128,
+    "mode": "joint",
+    "granularity": "matrix",
+    "act_quant": "int8_per_token",
+    "alpha2_ratio_min": 0.25,
+    "alpha2_ratio_max": 0.44,
+    "joint_iters": 3,
+    "use_hessian_grid": true,
+    "n_threshold_grid": 16,
+    "use_row_bias": true,
+    "use_gptq_diffusion": true,
+    "gptq_damp_ratio": 0.01,
+    "sensitivity_method": "delta_kld",
+    "kv_sensitivity_boost": 2.0,
+    "seed": 42,
+    "n_corpus": 192,
+    "seq_len": 512,
+    "t2_ratios": [
+      0.75
+    ],
+    "steps_a": 200,
+    "steps_polish": 100,
+    "lr_scales": 5e-05,
+    "lr_norms": 2.5e-05,
+    "batch_a": 4,
+    "kl_boost": 6.0,
+    "steps_per_block": 120,
+    "lr_block": 2e-05,
+    "batch_block": 4,
+    "capture_seqs": 24,
+    "max_new_tokens": 384,
+    "max_new_tokens_reasoning": 768,
+    "thinking_budget": 256,
+    "stages": "b",
+    "output_dir": "sdt_outputs/sdt_plus_recovery_v214_stageb75",
+    "save_checkpoints": false,
+    "github_repo": "",
+    "github_branch": "results/kaggle-runs",
+    "github_token_env": "GH_RESULTS_TOKEN"
+  },
+  "corpus": {
+    "n_sequences": 192,
+    "seq_len": 512,
+    "overlap": {
+      "n_corpus": 192,
+      "n_protected": 14,
+      "hits": 0
+    },
+    "sources": {
+      "wikitext": 96,
+      "c4": 64,
+      "hermes-fc": 16,
+      "python-code": 16,
+      "glaive-fc": 16
+    }
+  },
+  "top_sensitive_layers": [
+    [
+      "model.layers.0.self_attn.o_proj",
+      0.10958
+    ],
+    [
+      "model.layers.21.self_attn.k_proj",
+      0.0753
+    ],
+    [
+      "model.layers.27.mlp.up_proj",
+      0.07199
+    ],
+    [
+      "model.layers.16.mlp.up_proj",
+      0.04818
+    ],
+    [
+      "model.layers.0.self_attn.v_proj",
+      0.04523
+    ],
+    [
+      "model.layers.3.mlp.down_proj",
+      0.0443
+    ],
+    [
+      "model.layers.19.self_attn.k_proj",
+      0.04346
+    ],
+    [
+      "model.layers.4.mlp.gate_proj",
+      0.03892
+    ],
+    [
+      "model.layers.1.self_attn.o_proj",
+      0.03842
+    ],
+    [
+      "model.layers.18.mlp.gate_proj",
+      0.03761
+    ]
+  ],
+  "table": [
+    {
+      "label": "FP16 teacher (ref)",
+      "family": "fp16",
+      "bpw": {
+        "body_bpw": 16.0,
+        "total_bpw": 16.0
+      },
+      "kld": {
+        "overall": {
+          "kld_mean": 0.0,
+          "kld_p95": 0.0,
+          "kld_p99": 0.0,
+          "kld_max": 0.0,
+          "same_top_p": 1.0,
+          "top1_flip_rate": 0.0,
+          "top5_match_rate": 1.0,
+          "vibe_bench_healthy_kld": true
+        },
+        "by_slice": {
+          "general": {
+            "kld_mean": 0.0,
+            "kld_p95": 0.0,
+            "kld_p99": 0.0,
+            "kld_max": 0.0,
+            "same_top_p": 1.0,
+            "top1_flip_rate": 0.0,
+            "top5_match_rate": 1.0,
+            "n_tokens": 275
+          },
+          "json_tool": {
+            "kld_mean": 0.0,
+            "kld_p95": 0.0,
+            "kld_p99": 0.0,
+            "kld_max": 0.0,
+            "same_top_p": 1.0,
+            "top1_flip_rate": 0.0,
+            "top5_match_rate": 1.0,
+            "n_tokens": 350
+          },
+          "long_ctx": {
+            "kld_mean": 0.0,
+            "kld_p95": 0.0,
+            "kld_p99": 0.0,
+            "kld_max": 0.0,
+            "same_top_p": 1.0,
+            "top1_flip_rate": 0.0,
+            "top5_match_rate": 1.0,
+            "n_tokens": 1022
+          }
+        }
+      },
+      "generation": {
+        "summary": {
+          "telemetry_version": "0.1",
+          "total_items": 6,
+          "flagged_items": 0,
+          "flagged_rate": 0.0,
+          "tag_counts": {
+            "empty_output": 0,
+            "thinking_burnout": 0,
+            "repetition_loop": 0,
+            "schema_break": 0,
+            "context_drift": 0,
+            "token_gibberish": 0
+          },
+          "tag_rates": {
+            "empty_output": 0.0,
+            "thinking_burnout": 0.0,
+            "repetition_loop": 0.0,
+            "schema_break": 0.0,
+            "context_drift": 0.0,
+            "token_gibberish": 0.0
+          },
+          "max_scores": {
+            "empty_output": 0.0,
+            "thinking_burnout": 0.0,
+            "repetition_loop": 0.1452,
+            "schema_break": 0.0,
+            "context_drift": 0.0,
+            "token_gibberish": 0.0
+          }
+        },
+        "samples": [
+          {
+            "id": "tool_weather",
+            "finish_reason": "stop",
+            "n_gen_tokens": 23,
+            "tags": [],
+            "raw_text": "{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Berlin\", \"unit\": \"C\"}}"
+          },
+          {
+            "id": "tool_db_query",
+            "finish_reason": "stop",
+            "n_gen_tokens": 24,
+            "tags": [],
+            "raw_text": "{\"name\": \"run_sql\", \"arguments\": {\"table\": \"orders\", \"limit\": 10}}"
+          },
+          {
+            "id": "tool_ticket",
+            "finish_reason": "stop",
+            "n_gen_tokens": 33,
+            "tags": [],
+            "raw_text": "{\"name\": \"open_issue\", \"arguments\": {\"repo\": \"core-api\", \"severity\": \"high\", \"title\": \"Memory leak in worker\"}}"
+          },
+          {
+            "id": "tool_math_json",
+            "finish_reason": "stop",
+            "n_gen_tokens": 20,
+            "tags": [],
+            "raw_text": "{\"answer\": 408, \"formula\": \"17 * 24\"}"
+          },
+          {
+            "id": "reasoning_short",
+            "finish_reason": "stop",
+            "n_gen_tokens": 497,
+            "tags": [],
+            "raw_text": "<think>\nOkay, let's see. The problem says that 3 machines make 3 widgets in 3 minutes. So first, I need to figure out the rate at which the machines are producing widgets. If 3 machines make 3 widgets in 3 minutes, then each machine must be making 1 widget every 3 minutes. Wait, that would mean each machine makes 1 widget in 3 minutes. So, if one machine makes 1 widget in 3 minutes, then 100 machines would make 100 widgets in the same amount of time, right? Because 100 machines each making 1 widget in 3 minutes would total 100 widgets in 3 minutes. But wait, is that correct? Let me check again.\n\nAlternatively, maybe I should think in terms of work rates. The total work is 3 widgets in 3 minutes, so the rate is 1 widget per 3 minutes. If you have 100 machines, each doing 1/3 widgets per minute, then 100 machines would do 100*(1/3) widgets per minute, which is 100/3 widgets per minute. To make 100 widgets, time would be 100 divided by (100/3) which is 3 minutes. So yes, that seems to check out. So the answer is 3 minutes. But wait, the question is phrased as \"how long does it take 100 machines to make 100 widgets?\" So if each machine makes 1 widget in 3 minutes, then 100 machines would make 100 widgets in 3 minutes. So the answer is 3 minutes. But I need to make sure there's no trick here. Sometimes these problems have hidden details, but in this case, it seems straightforward. The key is that the number of machines and widgets are directly proportional, so doubling the number of machines would double the output, but since the number of widgets is the same as the number of machines, it's the same time. So yeah, 3 minutes.\n</think>\n\n3 machines make 3 widgets in 3 minutes, so 1 machine makes 1 widget in 3 minutes. Therefore, 100 machines would make 100 widgets in 3 minutes. \n\nAnswer: 3 minutes."
+          },
+          {
+            "id": "code_python",
+            "finish_reason": "stop",
+            "n_gen_tokens": 102,
+            "tags": [],
+            "raw_text": "Sure! Here's a concise Python function that checks if a string is a palindrome, ignoring case and spaces:\n\n```python\ndef is_palindrome(s: str) -> bool:\n    s = s.lower().replace(\" \", \"\")\n    return s == s[::-1]\n```\n\n### Explanation:\n- `s.lower()` converts the string to lowercase.\n- `s.replace(\" \", \"\")` removes all spaces.\n- `s == s[::-1]` checks if the string is equal to its reverse."
+          }
+        ]
+      }
+    },
+    {
+      "label": "PTQ 75% T2 (2C-Fixed, re-measured)",
+      "family": "ptq",
+      "target_ratio": 0.75,
+      "bpw": {
+        "body_bpw": 3.0253,
+        "total_bpw": 3.6539,
+        "upgraded_body_fraction": 0.75,
+        "est_size_mb": 749.4,
+        "body_params": 1409286144,
+        "non_body_params": 311288832
+      },
+      "kld": {
+        "overall": {
+          "kld_mean": 0.72763,
+          "kld_p95": 3.97123,
+          "kld_p99": 7.1375,
+          "kld_max": 17.93255,
+          "same_top_p": 0.7565,
+          "top1_flip_rate": 0.2435,
+          "top5_match_rate": 0.9144,
+          "vibe_bench_healthy_kld": false
+        },
+        "by_slice": {
+          "general": {
+            "kld_mean": 1.76881,
+            "kld_p95": 5.65428,
+            "kld_p99": 8.82881,
+            "kld_max": 11.37923,
+            "same_top_p": 0.5055,
+            "top1_flip_rate": 0.4945,
+            "top5_match_rate": 0.7927,
+            "n_tokens": 275
+          },
+          "json_tool": {
+            "kld_mean": 0.64488,
+            "kld_p95": 2.92184,
+            "kld_p99": 6.6244,
+            "kld_max": 17.93255,
+            "same_top_p": 0.7943,
+            "top1_flip_rate": 0.2057,
+            "top5_match_rate": 0.9229,
+            "n_tokens": 350
+          },
+          "long_ctx": {
+            "kld_mean": 0.47581,
+            "kld_p95": 2.71452,
+            "kld_p99": 6.72,
+            "kld_max": 9.9193,
+            "same_top_p": 0.8112,
+            "top1_flip_rate": 0.1888,
+            "top5_match_rate": 0.9442,
+            "n_tokens": 1022
+          }
+        }
+      },
+      "generation": {
+        "summary": {
+          "telemetry_version": "0.1",
+          "total_items": 6,
+          "flagged_items": 2,
+          "flagged_rate": 0.3333,
+          "tag_counts": {
+            "empty_output": 0,
+            "thinking_burnout": 0,
+            "repetition_loop": 2,
+            "schema_break": 0,
+            "context_drift": 0,
+            "token_gibberish": 0
+          },
+          "tag_rates": {
+            "empty_output": 0.0,
+            "thinking_burnout": 0.0,
+            "repetition_loop": 0.3333,
+            "schema_break": 0.0,
+            "context_drift": 0.0,
+            "token_gibberish": 0.0
+          },
+          "max_scores": {
+            "empty_output": 0.0,
+            "thinking_burnout": 0.0,
+            "repetition_loop": 1.0,
+            "schema_break": 0.0,
+            "context_drift": 0.0,
+            "token_gibberish": 0.0
+          }
+        },
+        "samples": [
+          {
+            "id": "tool_weather",
+            "finish_reason": "stop",
+            "n_gen_tokens": 26,
+            "tags": [],
+            "raw_text": "{\n  \"name\": \"get_weather\",\n \"arguments\": {\"city\": \"Berlin\", \"unit\": \"C\"}}\n```"
+          },
+          {
+            "id": "tool_db_query",
+            "finish_reason": "stop",
+            "n_gen_tokens": 24,
+            "tags": [],
+            "raw_text": "{\"name\": \"run_sql\", \"arguments\": {\"table\": \"orders\", \"limit\": 10}}"
+          },
+          {
+            "id": "tool_ticket",
+            "finish_reason": "stop",
+            "n_gen_tokens": 32,
+            "tags": [],
+            "raw_text": "{\"name\": \"open_issue\", \"arguments\": {\"repo\": \"repo\", \"severity\": \"high\", \"title\": \"Memory leak in worker\"}}"
+          },
+          {
+            "id": "tool_math_json",
+            "finish_reason": "stop",
+            "n_gen_tokens": 20,
+            "tags": [],
+            "raw_text": "{\"answer\": 180, \"formula\": \"17 * 24\"}"
+          },
+          {
+            "id": "reasoning_short",
+            "finish_reason": "length",
+            "n_gen_tokens": 768,
+            "tags": [
+              "repetition_loop"
+            ],
+            "raw_text": "<think>\n</think>\n\n</think>\n\n</think>\n\nOkay, let's break down the problem. The question is: \"If 3 machines make 3 widgets in 3 minutes, how long does it take 100 machines to make 100 widgets?\"\n\nFirst, let's understand the given information. The problem says that 3 machines can make 3 widgets in 3 minutes. So, the rate of the machines is 3 widgets per 3 minutes. To find the time required for 100 machines to make 100 widgets, we need to find the time.\n\nLet's calculate the rate of the machines. The rate is 3 widgets per 3 minutes. To find the time for 100 machines, we need to find the time.\n\nLet's calculate the time for 100 machines. Let's find the time for 100 machines.\n\nLet's calculate the time for 100 machines. Let's find the time for 100 machines.\n\nLet's calculate the time for 100 machines. Let's find the time for 100 machines.\n\nLet's calculate the time for 100 machines. Let's find the time for 100 machines.\n\nLet's find the time for 100 machines. Let's find the time for 100 machines.\n\nLet's find the time for 100 machines. Let's find the time for 100 machines.\n\nLet's find the time for 100 machines. Let's find the time for 100 machines.\n\nLet's find the time for 100 machines. Let's find the time for 100 machines.\n\nLet's find the time for 100 machines. Let's find the time for 100 machines.\n\nLet's find the time for 100 machines. Let's find the time for 100 machines.\n\nLet's find the time for 100 machines. Let's find the time for 100 machines.\n\nLet's find the time for 100 machines. Let's find the time for 100 machines.\n\nLet's find the time for 100 machines. Let's find the time for 100 machines.\n\nLet's find the time for 100 machines. Let's find the time for 100 machines.\n\nLet's find the time for 100 machines. Let's find the time for 100 machines.\n\nLet's find the time for 100 machines. Let's find the time for 100 machines.\n\nLet's find the time for 100 machines. Let's find the time for 100 machines.\n\nLet's find the time for 100 machines. Let's find the time for 100 machines.\n\nLet's find the time for 100 machines. Let's find the time for 100 machines.\n\nLet's find the time for 100 machines. Let's find the time for 100 machines.\n\nLet's find the time for 100 machines. Let's find the time for 100 machines.\n\nLet's find the time for 100 machines. Let's find the time for 100 machines.\n\nLet's find the time for 100 machines. Let's find the time for 100 machines.\nLet's find the time for 100 machines. Let's find the time for 100 machines.\nLet's find the time for 100 machines. Let's find the time for 100 machines.\nLet's find the time for 10"
+          },
+          {
+            "id": "code_python",
+            "finish_reason": "length",
+            "n_gen_tokens": 768,
+            "tags": [
+              "repetition_loop"
+            ],
+            "raw_text": "Okay, let I need to write a Python function that checks if a string is a palindrome. The function should be named 'is_palindrome', and it should return True if the string is a palindrome. The function should be concise.\n\nLet me think:\nThe function should check if the string is a palindrome. The function should return True if the string is a palindrome. The function should be concise.\n\nLet me write the function.\n\nNow, I need to implement the function.\n\nLet me write the function.\n\nLet me implement the function.\n\nLet me write the function.\n\nLet me implement the function.\n\nLet me implement the function.\n\nLet me implement the function.\n\nLet me implement the function.\n\nLet me implement the function.\n\nLet me implement the function.\n\nLet me implement the function.\n\nLet me implement the function.\n\nLet me implement the function.\n\nLet me implement the function.\n\nLet me implement the function.\n\nLet me implement the function.\n\nLet me implement the function.\n\nLet me implement the function.\n\nLet me implement the function.\nLet me implement the function.\n\nLet me implement the function.\nLet me implement the function.\n\nLet me implement the function.\nLet me implement the function.\nLet me implement the function.\nLet me implement the function.\nLet me implement the function.\nLet me implement the function.\nLet me implement the function.\nLet me implement the function.\nLet me implement the function.\nLet me implement the function.\nLet me implement the function.\nLet me implement the function.\nLet me implement the function.\nLet me implement the function.\nLet me implement the function.\nLet me implement the function.\nLet me implement the function.\nLet me implement the function.\nLet me implement the function.\nLet me implement the function.\nLet me implement the function.\nLet me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let me implement the function. Let"
+          }
+        ]
+      }
+    },
+    {
+      "label": "SDT+ Stage B 75% T2",
+      "family": "stage_b",
+      "target_ratio": 0.75,
+      "bpw": {
+        "body_bpw": 3.0253,
+        "total_bpw": 3.6539,
+        "upgraded_body_fraction": 0.75,
+        "est_size_mb": 749.4,
+        "body_params": 1409286144,
+        "non_body_params": 311288832
+      },
+      "kld": {
+        "overall": {
+          "kld_mean": 1.07116,
+          "kld_p95": 4.88378,
+          "kld_p99": 8.01726,
+          "kld_max": 20.21024,
+          "same_top_p": 0.6758,
+          "top1_flip_rate": 0.3242,
+          "top5_match_rate": 0.8792,
+          "vibe_bench_healthy_kld": false
+        },
+        "by_slice": {
+          "general": {
+            "kld_mean": 2.01318,
+            "kld_p95": 6.01204,
+            "kld_p99": 9.03212,
+            "kld_max": 12.18513,
+            "same_top_p": 0.4509,
+            "top1_flip_rate": 0.5491,
+            "top5_match_rate": 0.7382,
+            "n_tokens": 275
+          },
+          "json_tool": {
+            "kld_mean": 1.29767,
+            "kld_p95": 4.91794,
+            "kld_p99": 8.37668,
+            "kld_max": 18.0996,
+            "same_top_p": 0.6429,
+            "top1_flip_rate": 0.3571,
+            "top5_match_rate": 0.8514,
+            "n_tokens": 350
+          },
+          "long_ctx": {
+            "kld_mean": 0.74011,
+            "kld_p95": 3.59941,
+            "kld_p99": 7.61846,
+            "kld_max": 20.21024,
+            "same_top_p": 0.7476,
+            "top1_flip_rate": 0.2524,
+            "top5_match_rate": 0.9266,
+            "n_tokens": 1022
+          }
+        }
+      },
+      "generation": {
+        "summary": {
+          "telemetry_version": "0.1",
+          "total_items": 6,
+          "flagged_items": 6,
+          "flagged_rate": 1.0,
+          "tag_counts": {
+            "empty_output": 0,
+            "thinking_burnout": 0,
+            "repetition_loop": 3,
+            "schema_break": 4,
+            "context_drift": 0,
+            "token_gibberish": 0
+          },
+          "tag_rates": {
+            "empty_output": 0.0,
+            "thinking_burnout": 0.0,
+            "repetition_loop": 0.5,
+            "schema_break": 0.6667,
+            "context_drift": 0.0,
+            "token_gibberish": 0.0
+          },
+          "max_scores": {
+            "empty_output": 0.0,
+            "thinking_burnout": 0.0,
+            "repetition_loop": 1.0,
+            "schema_break": 1.0,
+            "context_drift": 0.0,
+            "token_gibberish": 0.0
+          }
+        },
+        "samples": [
+          {
+            "id": "tool_weather",
+            "finish_reason": "stop",
+            "n_gen_tokens": 13,
+            "tags": [
+              "schema_break"
+            ],
+            "raw_text": "The temperature in Berlin in Celsius is 25°C."
+          },
+          {
+            "id": "tool_db_query",
+            "finish_reason": "length",
+            "n_gen_tokens": 384,
+            "tags": [
+              "repetition_loop",
+              "schema_break"
+            ],
+            "raw_text": "The JSON format has been processed successfully. The user has requested to fetch the SQL query with the specified parameters. The assistant has received the request to execute the SQL query and return the results as specified. The response has been generated successfully. The assistant has now received the request to execute the SQL query with the specified parameters. The response has been generated successfully. The user has now received the request to fetch the SQL query with the specified parameters. The SQL query has been executed successfully. The user has now received the request to fetch the SQL query with the specified parameters. The SQL query has been executed successfully. The user has now received the request to fetch the SQL query with the specified parameters. The SQL query has been executed successfully. The user has now received the request to fetch the SQL query with the specified parameters. The SQL query has been executed successfully. The user has now received the request to fetch the SQL query with the specified parameters. The SQL query has been executed successfully. The user has now received the request to fetch the SQL query with the specified parameters. The SQL query has been executed successfully. The user has now received the request to fetch the SQL query with the specified parameters. The SQL query has been executed successfully. The user has now received the request to fetch the SQL query with the specified parameters. The SQL query has been executed successfully. The user has now received the request to fetch the SQL query with the specified parameters. The SQL query has been executed successfully. The user has now received the request to fetch the SQL query with the specified parameters. The SQL query has been executed successfully. The user has now received the request to fetch the SQL query with the specified parameters. The SQL query has been executed successfully. The user has now received the request to fetch the SQL query with the specified parameters. The SQL query has been executed successfully. The user has now received the request to fetch the SQL query with"
+          },
+          {
+            "id": "tool_ticket",
+            "finish_reason": "stop",
+            "n_gen_tokens": 7,
+            "tags": [
+              "schema_break"
+            ],
+            "raw_text": "The file has been closed."
+          },
+          {
+            "id": "tool_math_json",
+            "finish_reason": "stop",
+            "n_gen_tokens": 31,
+            "tags": [
+              "schema_break"
+            ],
+            "raw_text": "The answer is 17 * 24 = 17 * 24. The formula is 17 * 24."
+          },
+          {
+            "id": "reasoning_short",
+            "finish_reason": "length",
+            "n_gen_tokens": 768,
+            "tags": [
+              "repetition_loop"
+            ],
+            "raw_text": "</think>\nOkay, let's think about this. Let's consider the question where the user asks about the time it takes for 3 machines to make 3 widgets in 3 minutes. The answer is that it takes 3 minutes for 3 machines to make 3 widgets. The answer is that it takes 3 minutes for 3 machines to make 3 widgets. The answer is that it takes 3 minutes for 3 machines to make 3 widgets. The answer is that it takes 3 minutes for 3 machines to make 3 widgets. The answer is that it takes 3 minutes for 3 machines to make 3 widgets. The answer is that it takes 3 minutes for 3 machines to make 3 widgets. The answer is that it takes 3 minutes for 3 machines to make 3 widgets. The answer is that it takes 3 minutes for 3 machines to make 3 widgets. The answer is that it takes 3 minutes for 3 machines to make 3 widgets. The answer is that it takes 3 minutes for 3 machines to make 3 widgets. The answer is that it takes 3 minutes for 3 machines to make 3 widgets. The answer is that it takes 3 minutes for 3 machines to make 3 widgets. The answer is that it takes 3 minutes for 3 machines to make 3 widgets. The answer is that it takes 3 minutes for 3 machines to make 3 widgets. The answer is that it takes 3 minutes for 3 machines to make 3 widgets. The answer is that it takes 3 minutes for 3 machines to make 3 widgets. The answer is that it takes 3 minutes for 3 machines to make 3 widgets. The answer is that it takes 3 minutes for 3 machines to make 3 widgets. The answer is that it takes 3 minutes for 3 machines to make 3 widgets. The answer is that it takes 3 minutes for 3 machines to make 3 widgets. The answer is that it takes 3 minutes for 3 machines to make 3 widgets. The answer is that it takes 3 minutes for 3 machines to make 3 widgets. The answer is that it takes 3 minutes for 3 machines to make 3 widgets. The answer is that it takes 3 minutes for 3 machines to make 3 widgets. The answer is that it takes 3 minutes for 3 machines to make 3 widgets. The answer is that it takes 3 minutes for 3 machines to make 3 widgets. The answer is that it takes 3 minutes for 3 machines to make 3 widgets. The answer is that it takes 3 minutes for 3 machines to make 3 widgets. The answer is that it takes 3 minutes for 3 machines to make 3 widgets. The answer is that it takes 3 minutes for 3 machines to make 3 widgets. The answer is that it takes 3 minutes for 3 machines to make 3 widgets. The answer is that it takes 3 minutes for 3 machines to make 3 widgets. The answer is that it takes 3 minutes for 3 machines to make 3 widgets. The answer is that it takes 3 minutes for 3 machines to make 3 widgets. The answer is that it takes 3 minutes for 3 machines to make 3 widgets. The answer is that it takes 3 minutes for 3 machines to make 3 widgets. The answer is that it takes 3 minutes for 3 machines to make 3 widgets. The answer is that it takes 3 minutes for 3 machines to make 3 widgets. The answer is that it takes 3"
+          },
+          {
+            "id": "code_python",
+            "finish_reason": "length",
+            "n_gen_tokens": 768,
+            "tags": [
+              "repetition_loop"
+            ],
+            "raw_text": "Okay, I'm want to write a Python function that checks if a string is a palindrome. Let's create a function that checks if a string is a palindrome, considering case and spaces. Let's create a Python function that checks if a string is a palindrome, considering case and spaces. Let's create a Python function that checks if a string is a palindrome, considering case and spaces. Let's create a Python function that checks if a string is a palindrome, considering case and spaces. Let's create a Python function that checks if a string is a palindrome, considering case and spaces. Let's create a Python function that checks if a string is a palindrome, considering case and spaces. Let's create a Python function that checks if a string is a palindrome, considering case and spaces. Let's create a Python function that checks if a string is a palindrome, considering case and spaces. Let's create a Python function that checks if a string is a palindrome, considering case and spaces. Let's create a Python function that checks if a string is a palindrome, considering case and spaces. Let's create a Python function that checks if a string is a palindrome, considering case and spaces. Let's create a Python function that checks if a string is a palindrome, considering case and spaces. Let's create a Python function that checks if a string is a palindrome, considering case and spaces. Let's create a Python function that checks if a string is a palindrome, considering case and spaces. Let's create a Python function that checks if a string is a palindrome, considering case and spaces. Let's create a Python function that checks if a string is a palindrome, considering case and spaces. Let's create a Python function that checks if a string is a palindrome, considering case and spaces. Let's create a Python function that checks if a string is a palindrome, considering case and spaces. Let's create a Python function that checks if a string is a palindrome, considering case and spaces. Let's create a Python function that checks if a string is a palindrome, considering case and spaces. Let's create a Python function that checks if a string is a palindrome, considering case and spaces. Let's create a Python function that checks if a string is a palindrome, considering case and spaces. Let's create a Python function that checks if a string is a palindrome, considering case and spaces. Let's create a Python function that checks if a string is a palindrome, considering case and spaces. Let's create a Python function that checks if a string is a palindrome, considering case and spaces. Let's create a Python function that checks if a string is a palindrome, considering case and spaces. Let's create a Python function that checks if a string is a palindrome, considering case and spaces. Let's create a Python function that checks if a string is a palindrome, considering case and spaces. Let's create a Python function that checks if a string is a palindrome, considering case and spaces. Let's create a Python function that checks if a string is a palindrome, considering case and spaces. Let's create a Python function that checks if a string is a palindrome, considering case and spaces. Let's create a Python function that checks if a string is a palindrome, considering case and spaces. Let's create a Python function that checks if a string is a palindrome, considering case and spaces. Let's create a Python function that checks if a string is a palindrome, considering case and spaces. Let's create a Python function that checks if a string is a palindrome, considering case and spaces. Let's create a Python function that checks if a string is a palindrome, considering case and spaces. Let's create a Python function that checks if a string is a palindrome, considering case and spaces. Let's create a Python function that checks if a"
+          }
+        ]
+      }
+    }
+  ],
+  "discreteness": {
+    "75% T2 PTQ": {
+      "passed": true,
+      "worst_t1_max_unique": 3,
+      "worst_t2_max_unique": 9,
+      "n_layers": 196,
+      "per_layer": {
+        "model.layers.0.self_attn.o_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.21.self_attn.k_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.27.mlp.up_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.16.mlp.up_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.0.self_attn.v_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.3.mlp.down_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.19.self_attn.k_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0001,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.4.mlp.gate_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.1.self_attn.o_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.18.mlp.gate_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.20.mlp.down_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.5.mlp.gate_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.22.mlp.down_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0001,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.8.mlp.gate_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.6.self_attn.o_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.23.self_attn.k_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.11.self_attn.v_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.4.mlp.down_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.13.self_attn.k_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.2.mlp.up_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.7.mlp.down_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.20.mlp.gate_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.6.self_attn.v_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.21.mlp.down_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0001,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.19.self_attn.v_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.15.self_attn.k_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.17.mlp.down_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.21.mlp.gate_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.19.mlp.up_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.19.mlp.down_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0001,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.18.self_attn.v_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.16.mlp.down_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.15.mlp.up_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.23.mlp.down_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0001,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.20.self_attn.v_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.1.self_attn.v_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.13.self_attn.v_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.7.self_attn.k_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.26.self_attn.v_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.18.self_attn.k_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0001,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.26.mlp.down_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.17.mlp.up_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.11.self_attn.o_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.13.mlp.gate_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.21.self_attn.q_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.20.self_attn.k_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.24.mlp.gate_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.17.self_attn.o_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.1.mlp.gate_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0041,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.12.self_attn.v_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.22.self_attn.o_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.21.self_attn.o_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.22.self_attn.k_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.26.self_attn.q_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.22.mlp.gate_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.18.mlp.up_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.3.self_attn.o_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.16.self_attn.q_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.23.self_attn.v_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.8.self_attn.v_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.26.mlp.up_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.24.self_attn.q_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.19.mlp.gate_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.8.mlp.down_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.13.self_attn.q_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.5.self_attn.q_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.12.self_attn.q_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.23.mlp.up_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.12.mlp.gate_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.9.self_attn.k_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0001,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.2.self_attn.k_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.21.mlp.up_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.2.mlp.gate_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.4.self_attn.q_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.23.mlp.gate_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.9.mlp.down_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.15.self_attn.q_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.6.mlp.up_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.9.self_attn.v_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.6.mlp.down_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.0.mlp.down_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.22.self_attn.q_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.5.self_attn.o_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.22.mlp.up_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.0.mlp.gate_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.10.self_attn.o_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.16.self_attn.o_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.24.self_attn.k_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.9.mlp.gate_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.24.self_attn.o_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.14.mlp.down_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.0.self_attn.q_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.11.self_attn.q_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.6.self_attn.q_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.2.self_attn.o_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.25.mlp.up_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.0.self_attn.k_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.6.mlp.gate_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.14.self_attn.k_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.17.self_attn.v_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.14.self_attn.q_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.27.mlp.down_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.13.self_attn.o_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.0.mlp.up_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.27.self_attn.v_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.3.mlp.up_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.17.mlp.gate_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.1.mlp.down_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.15.mlp.down_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.25.self_attn.q_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.18.mlp.down_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.9.mlp.up_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.10.mlp.gate_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.12.mlp.down_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.7.self_attn.v_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.3.self_attn.k_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.19.self_attn.q_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.18.self_attn.q_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.7.self_attn.o_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.25.self_attn.k_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.5.mlp.down_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.7.mlp.up_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.17.self_attn.k_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.26.self_attn.o_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.16.self_attn.v_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.20.self_attn.q_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.21.self_attn.v_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.23.self_attn.o_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.16.mlp.gate_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.24.mlp.down_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.26.self_attn.k_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.27.self_attn.k_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0003,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.15.self_attn.o_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.27.self_attn.q_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.8.mlp.up_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.1.self_attn.q_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.1.self_attn.k_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.1.mlp.up_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.2.self_attn.q_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.2.self_attn.v_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.2.mlp.down_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0008,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.3.self_attn.q_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.3.self_attn.v_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.3.mlp.gate_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.4.self_attn.k_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.4.self_attn.v_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.4.self_attn.o_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.4.mlp.up_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.5.self_attn.k_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.5.self_attn.v_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.5.mlp.up_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.6.self_attn.k_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.7.self_attn.q_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.7.mlp.gate_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.8.self_attn.q_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.8.self_attn.k_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.8.self_attn.o_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.9.self_attn.q_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.9.self_attn.o_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.10.self_attn.q_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.10.self_attn.k_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.10.self_attn.v_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.10.mlp.up_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.10.mlp.down_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.11.self_attn.k_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.11.mlp.gate_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.11.mlp.up_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.11.mlp.down_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.12.self_attn.k_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.12.self_attn.o_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.12.mlp.up_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.13.mlp.up_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.13.mlp.down_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.14.self_attn.v_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.14.self_attn.o_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.14.mlp.gate_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.14.mlp.up_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.15.self_attn.v_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.15.mlp.gate_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.16.self_attn.k_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.17.self_attn.q_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.18.self_attn.o_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.19.self_attn.o_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.20.self_attn.o_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.20.mlp.up_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.22.self_attn.v_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.23.self_attn.q_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.24.self_attn.v_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.24.mlp.up_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.25.self_attn.v_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.25.self_attn.o_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.25.mlp.gate_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.25.mlp.down_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.26.mlp.gate_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.27.self_attn.o_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.27.mlp.gate_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        }
+      }
+    },
+    "75% T2 Stage B": {
+      "passed": true,
+      "worst_t1_max_unique": 3,
+      "worst_t2_max_unique": 9,
+      "n_layers": 196,
+      "per_layer": {
+        "model.layers.0.self_attn.o_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.21.self_attn.k_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.27.mlp.up_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.16.mlp.up_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.0.self_attn.v_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.3.mlp.down_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.19.self_attn.k_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0001,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.4.mlp.gate_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.1.self_attn.o_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.18.mlp.gate_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.20.mlp.down_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.5.mlp.gate_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.22.mlp.down_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0001,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.8.mlp.gate_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.6.self_attn.o_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.23.self_attn.k_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0001,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.11.self_attn.v_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.4.mlp.down_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.13.self_attn.k_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.2.mlp.up_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.7.mlp.down_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.20.mlp.gate_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.6.self_attn.v_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.21.mlp.down_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0001,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.19.self_attn.v_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.15.self_attn.k_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.17.mlp.down_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.21.mlp.gate_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.19.mlp.up_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0001,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.19.mlp.down_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0001,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.18.self_attn.v_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.16.mlp.down_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0001,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.15.mlp.up_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.23.mlp.down_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0001,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.20.self_attn.v_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.1.self_attn.v_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.13.self_attn.v_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.7.self_attn.k_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0001,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.26.self_attn.v_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.18.self_attn.k_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0001,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.26.mlp.down_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0001,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.17.mlp.up_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.11.self_attn.o_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0003,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.13.mlp.gate_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.21.self_attn.q_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.20.self_attn.k_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.24.mlp.gate_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.17.self_attn.o_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.1.mlp.gate_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0052,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.12.self_attn.v_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.22.self_attn.o_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.21.self_attn.o_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.22.self_attn.k_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.26.self_attn.q_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.22.mlp.gate_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.18.mlp.up_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.3.self_attn.o_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.16.self_attn.q_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.23.self_attn.v_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.8.self_attn.v_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.26.mlp.up_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.24.self_attn.q_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.19.mlp.gate_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.8.mlp.down_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.13.self_attn.q_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.5.self_attn.q_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.12.self_attn.q_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.23.mlp.up_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.12.mlp.gate_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.9.self_attn.k_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0001,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.2.self_attn.k_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.21.mlp.up_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.2.mlp.gate_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.4.self_attn.q_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.23.mlp.gate_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.9.mlp.down_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.15.self_attn.q_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.6.mlp.up_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.9.self_attn.v_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.6.mlp.down_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.0.mlp.down_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.22.self_attn.q_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.5.self_attn.o_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.22.mlp.up_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.0.mlp.gate_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.10.self_attn.o_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.16.self_attn.o_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.24.self_attn.k_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0001,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.9.mlp.gate_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.24.self_attn.o_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.14.mlp.down_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.0.self_attn.q_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0001,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.11.self_attn.q_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.6.self_attn.q_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.2.self_attn.o_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.25.mlp.up_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.0.self_attn.k_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.6.mlp.gate_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.14.self_attn.k_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.17.self_attn.v_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.14.self_attn.q_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.27.mlp.down_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0001,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.13.self_attn.o_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.0.mlp.up_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.27.self_attn.v_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.3.mlp.up_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.17.mlp.gate_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.1.mlp.down_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.15.mlp.down_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.25.self_attn.q_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.18.mlp.down_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.9.mlp.up_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.10.mlp.gate_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.12.mlp.down_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.7.self_attn.v_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.3.self_attn.k_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0001,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.19.self_attn.q_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.18.self_attn.q_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.7.self_attn.o_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.25.self_attn.k_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.5.mlp.down_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0001,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.7.mlp.up_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.17.self_attn.k_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0002,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.26.self_attn.o_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.16.self_attn.v_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.20.self_attn.q_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.21.self_attn.v_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.23.self_attn.o_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.16.mlp.gate_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.24.mlp.down_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0001,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.26.self_attn.k_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.27.self_attn.k_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0009,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.15.self_attn.o_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.27.self_attn.q_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.8.mlp.up_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.1.self_attn.q_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.1.self_attn.k_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.1.mlp.up_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.2.self_attn.q_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.2.self_attn.v_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.2.mlp.down_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0008,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.3.self_attn.q_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.3.self_attn.v_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.3.mlp.gate_proj": {
+          "kind": "t2",
+          "max_unique_per_group": 9,
+          "frac_groups_le3": 0.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.4.self_attn.k_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.4.self_attn.v_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.4.self_attn.o_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.4.mlp.up_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.5.self_attn.k_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.5.self_attn.v_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.5.mlp.up_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.6.self_attn.k_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.7.self_attn.q_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.7.mlp.gate_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.8.self_attn.q_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.8.self_attn.k_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.8.self_attn.o_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.9.self_attn.q_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.9.self_attn.o_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.10.self_attn.q_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.10.self_attn.k_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.10.self_attn.v_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.10.mlp.up_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.10.mlp.down_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.11.self_attn.k_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.11.mlp.gate_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.11.mlp.up_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.11.mlp.down_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.12.self_attn.k_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.12.self_attn.o_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.12.mlp.up_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.13.mlp.up_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.13.mlp.down_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.14.self_attn.v_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.14.self_attn.o_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.14.mlp.gate_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.14.mlp.up_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.15.self_attn.v_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.15.mlp.gate_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.16.self_attn.k_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.17.self_attn.q_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.18.self_attn.o_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.19.self_attn.o_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.20.self_attn.o_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.20.mlp.up_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.22.self_attn.v_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.23.self_attn.q_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.24.self_attn.v_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.24.mlp.up_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.25.self_attn.v_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.25.self_attn.o_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.25.mlp.gate_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.25.mlp.down_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.26.mlp.gate_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.27.self_attn.o_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        },
+        "model.layers.27.mlp.gate_proj": {
+          "kind": "t1",
+          "max_unique_per_group": 3,
+          "frac_groups_le3": 1.0,
+          "frac_groups_le9": 1.0,
+          "finite": true
+        }
+      }
+    }
+  },
+  "raw_json_outputs": {
+    "FP16 teacher (ref)": {
+      "tool_weather": "{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Berlin\", \"unit\": \"C\"}}",
+      "tool_math_json": "{\"answer\": 408, \"formula\": \"17 * 24\"}"
+    },
+    "75% T2 Stage B": {
+      "tool_weather": "The temperature in Berlin in Celsius is 25°C.",
+      "tool_math_json": "The answer is 17 * 24 = 17 * 24. The formula is 17 * 24."
+    }
+  },
+  "stage_stats": {
+    "stageB_75pct": {
+      "tag": "StageB-75pct",
+      "steps_per_block": 120,
+      "wall_min": 4.43,
+      "blocks": [
+        {
+          "layer": 0,
+          "mse_before": 0.011444,
+          "mse_after": 0.008953,
+          "input_drift_mse": 0.0,
+          "wall_min": 0.17,
+          "sign_flip_frac": 0.165546,
+          "code_change_frac": 0.165546,
+          "l1_latent_change": 0.00886,
+          "zero_ratio": 0.429649,
+          "zero_ratio_init": 0.423067,
+          "n_codes": 100663296
+        },
+        {
+          "layer": 1,
+          "mse_before": 0.043596,
+          "mse_after": 0.043243,
+          "input_drift_mse": 0.010095,
+          "wall_min": 0.17,
+          "sign_flip_frac": 0.175318,
+          "code_change_frac": 0.175318,
+          "l1_latent_change": 0.008908,
+          "zero_ratio": 0.417767,
+          "zero_ratio_init": 0.411425,
+          "n_codes": 100663296
+        },
+        {
+          "layer": 2,
+          "mse_before": 0.914151,
+          "mse_after": 5.309095,
+          "input_drift_mse": 0.04718,
+          "wall_min": 0.17,
+          "sign_flip_frac": 0.134449,
+          "code_change_frac": 0.134449,
+          "l1_latent_change": 0.005419,
+          "zero_ratio": 0.422726,
+          "zero_ratio_init": 0.418011,
+          "n_codes": 100663296
+        },
+        {
+          "layer": 3,
+          "mse_before": 4.786524,
+          "mse_after": 4.774266,
+          "input_drift_mse": 4.749557,
+          "wall_min": 0.17,
+          "sign_flip_frac": 0.180822,
+          "code_change_frac": 0.180822,
+          "l1_latent_change": 0.008918,
+          "zero_ratio": 0.42157,
+          "zero_ratio_init": 0.415353,
+          "n_codes": 100663296
+        },
+        {
+          "layer": 4,
+          "mse_before": 4.094243,
+          "mse_after": 4.065713,
+          "input_drift_mse": 4.015353,
+          "wall_min": 0.15,
+          "sign_flip_frac": 0.185186,
+          "code_change_frac": 0.185186,
+          "l1_latent_change": 0.009095,
+          "zero_ratio": 0.438984,
+          "zero_ratio_init": 0.423689,
+          "n_codes": 79691776
+        },
+        {
+          "layer": 5,
+          "mse_before": 3.723215,
+          "mse_after": 3.68794,
+          "input_drift_mse": 3.607996,
+          "wall_min": 0.16,
+          "sign_flip_frac": 0.186813,
+          "code_change_frac": 0.186813,
+          "l1_latent_change": 0.010359,
+          "zero_ratio": 0.443216,
+          "zero_ratio_init": 0.429002,
+          "n_codes": 83886080
+        },
+        {
+          "layer": 6,
+          "mse_before": 6.000952,
+          "mse_after": 5.964533,
+          "input_drift_mse": 5.846546,
+          "wall_min": 0.17,
+          "sign_flip_frac": 0.186896,
+          "code_change_frac": 0.186896,
+          "l1_latent_change": 0.008566,
+          "zero_ratio": 0.434778,
+          "zero_ratio_init": 0.42694,
+          "n_codes": 98566144
+        },
+        {
+          "layer": 7,
+          "mse_before": 6.260468,
+          "mse_after": 6.197001,
+          "input_drift_mse": 6.038204,
+          "wall_min": 0.16,
+          "sign_flip_frac": 0.187426,
+          "code_change_frac": 0.187426,
+          "l1_latent_change": 0.008797,
+          "zero_ratio": 0.44257,
+          "zero_ratio_init": 0.427967,
+          "n_codes": 83886080
+        },
+        {
+          "layer": 8,
+          "mse_before": 4.370531,
+          "mse_after": 4.283216,
+          "input_drift_mse": 4.070796,
+          "wall_min": 0.16,
+          "sign_flip_frac": 0.187224,
+          "code_change_frac": 0.187224,
+          "l1_latent_change": 0.009429,
+          "zero_ratio": 0.437464,
+          "zero_ratio_init": 0.425701,
+          "n_codes": 90177536
+        },
+        {
+          "layer": 9,
+          "mse_before": 6.211554,
+          "mse_after": 6.08235,
+          "input_drift_mse": 5.77768,
+          "wall_min": 0.16,
+          "sign_flip_frac": 0.188581,
+          "code_change_frac": 0.188581,
+          "l1_latent_change": 0.008267,
+          "zero_ratio": 0.434714,
+          "zero_ratio_init": 0.423932,
+          "n_codes": 92274688
+        },
+        {
+          "layer": 10,
+          "mse_before": 7.290262,
+          "mse_after": 7.081074,
+          "input_drift_mse": 6.288766,
+          "wall_min": 0.14,
+          "sign_flip_frac": 0.197363,
+          "code_change_frac": 0.197363,
+          "l1_latent_change": 0.008097,
+          "zero_ratio": 0.458084,
+          "zero_ratio_init": 0.430848,
+          "n_codes": 67108864
+        },
+        {
+          "layer": 11,
+          "mse_before": 9.565466,
+          "mse_after": 9.10287,
+          "input_drift_mse": 8.092296,
+          "wall_min": 0.14,
+          "sign_flip_frac": 0.199734,
+          "code_change_frac": 0.199734,
+          "l1_latent_change": 0.008747,
+          "zero_ratio": 0.466838,
+          "zero_ratio_init": 0.43317,
+          "n_codes": 60817408
+        },
+        {
+          "layer": 12,
+          "mse_before": 9.407116,
+          "mse_after": 9.009842,
+          "input_drift_mse": 8.145853,
+          "wall_min": 0.15,
+          "sign_flip_frac": 0.189862,
+          "code_change_frac": 0.189862,
+          "l1_latent_change": 0.008824,
+          "zero_ratio": 0.441476,
+          "zero_ratio_init": 0.424962,
+          "n_codes": 81788928
+        },
+        {
+          "layer": 13,
+          "mse_before": 9.24485,
+          "mse_after": 8.679038,
+          "input_drift_mse": 7.569016,
+          "wall_min": 0.15,
+          "sign_flip_frac": 0.194983,
+          "code_change_frac": 0.194983,
+          "l1_latent_change": 0.009335,
+          "zero_ratio": 0.445455,
+          "zero_ratio_init": 0.425105,
+          "n_codes": 75497472
+        },
+        {
+          "layer": 14,
+          "mse_before": 14.443872,
+          "mse_after": 13.80563,
+          "input_drift_mse": 12.383963,
+          "wall_min": 0.15,
+          "sign_flip_frac": 0.198868,
+          "code_change_frac": 0.198868,
+          "l1_latent_change": 0.009417,
+          "zero_ratio": 0.455522,
+          "zero_ratio_init": 0.427984,
+          "n_codes": 69206016
+        },
+        {
+          "layer": 15,
+          "mse_before": 13.219965,
+          "mse_after": 12.473089,
+          "input_drift_mse": 10.058719,
+          "wall_min": 0.16,
+          "sign_flip_frac": 0.19746,
+          "code_change_frac": 0.19746,
+          "l1_latent_change": 0.009223,
+          "zero_ratio": 0.437711,
+          "zero_ratio_init": 0.42294,
+          "n_codes": 85983232
+        },
+        {
+          "layer": 16,
+          "mse_before": 22.760128,
+          "mse_after": 21.438932,
+          "input_drift_mse": 14.396124,
+          "wall_min": 0.17,
+          "sign_flip_frac": 0.195702,
+          "code_change_frac": 0.195702,
+          "l1_latent_change": 0.008963,
+          "zero_ratio": 0.433803,
+          "zero_ratio_init": 0.424303,
+          "n_codes": 98566144
+        },
+        {
+          "layer": 17,
+          "mse_before": 36.327694,
+          "mse_after": 34.586437,
+          "input_drift_mse": 24.628538,
+          "wall_min": 0.16,
+          "sign_flip_frac": 0.194254,
+          "code_change_frac": 0.194254,
+          "l1_latent_change": 0.007953,
+          "zero_ratio": 0.427925,
+          "zero_ratio_init": 0.419192,
+          "n_codes": 96468992
+        },
+        {
+          "layer": 18,
+          "mse_before": 44.853149,
+          "mse_after": 42.284748,
+          "input_drift_mse": 29.610533,
+          "wall_min": 0.16,
+          "sign_flip_frac": 0.197165,
+          "code_change_frac": 0.197165,
+          "l1_latent_change": 0.008853,
+          "zero_ratio": 0.426366,
+          "zero_ratio_init": 0.416873,
+          "n_codes": 96468992
+        },
+        {
+          "layer": 19,
+          "mse_before": 80.105499,
+          "mse_after": 72.285553,
+          "input_drift_mse": 46.596844,
+          "wall_min": 0.16,
+          "sign_flip_frac": 0.202246,
+          "code_change_frac": 0.202246,
+          "l1_latent_change": 0.008293,
+          "zero_ratio": 0.432024,
+          "zero_ratio_init": 0.42087,
+          "n_codes": 96468992
+        },
+        {
+          "layer": 20,
+          "mse_before": 116.150276,
+          "mse_after": 109.167633,
+          "input_drift_mse": 68.306595,
+          "wall_min": 0.16,
+          "sign_flip_frac": 0.203623,
+          "code_change_frac": 0.203623,
+          "l1_latent_change": 0.007956,
+          "zero_ratio": 0.440209,
+          "zero_ratio_init": 0.423148,
+          "n_codes": 83886080
+        },
+        {
+          "layer": 21,
+          "mse_before": 169.764511,
+          "mse_after": 159.961075,
+          "input_drift_mse": 110.794205,
+          "wall_min": 0.17,
+          "sign_flip_frac": 0.197928,
+          "code_change_frac": 0.197928,
+          "l1_latent_change": 0.00822,
+          "zero_ratio": 0.426124,
+          "zero_ratio_init": 0.418726,
+          "n_codes": 100663296
+        },
+        {
+          "layer": 22,
+          "mse_before": 264.310211,
+          "mse_after": 250.058945,
+          "input_drift_mse": 176.380951,
+          "wall_min": 0.17,
+          "sign_flip_frac": 0.193732,
+          "code_change_frac": 0.193732,
+          "l1_latent_change": 0.006834,
+          "zero_ratio": 0.424038,
+          "zero_ratio_init": 0.416461,
+          "n_codes": 98566144
+        },
+        {
+          "layer": 23,
+          "mse_before": 343.630524,
+          "mse_after": 331.147766,
+          "input_drift_mse": 248.839905,
+          "wall_min": 0.16,
+          "sign_flip_frac": 0.19046,
+          "code_change_frac": 0.19046,
+          "l1_latent_change": 0.007128,
+          "zero_ratio": 0.427475,
+          "zero_ratio_init": 0.419234,
+          "n_codes": 96468992
+        },
+        {
+          "layer": 24,
+          "mse_before": 481.740417,
+          "mse_after": 459.427338,
+          "input_drift_mse": 345.874969,
+          "wall_min": 0.16,
+          "sign_flip_frac": 0.198418,
+          "code_change_frac": 0.198418,
+          "l1_latent_change": 0.006984,
+          "zero_ratio": 0.432313,
+          "zero_ratio_init": 0.4189,
+          "n_codes": 85983232
+        },
+        {
+          "layer": 25,
+          "mse_before": 619.367371,
+          "mse_after": 596.933777,
+          "input_drift_mse": 468.143341,
+          "wall_min": 0.14,
+          "sign_flip_frac": 0.204094,
+          "code_change_frac": 0.204094,
+          "l1_latent_change": 0.007191,
+          "zero_ratio": 0.448527,
+          "zero_ratio_init": 0.423065,
+          "n_codes": 69206016
+        },
+        {
+          "layer": 26,
+          "mse_before": 738.50946,
+          "mse_after": 706.173462,
+          "input_drift_mse": 611.311218,
+          "wall_min": 0.16,
+          "sign_flip_frac": 0.194649,
+          "code_change_frac": 0.194649,
+          "l1_latent_change": 0.006556,
+          "zero_ratio": 0.418586,
+          "zero_ratio_init": 0.406613,
+          "n_codes": 88080384
+        },
+        {
+          "layer": 27,
+          "mse_before": 987.112122,
+          "mse_after": 984.35083,
+          "input_drift_mse": 602.922852,
+          "wall_min": 0.15,
+          "sign_flip_frac": 0.178606,
+          "code_change_frac": 0.178606,
+          "l1_latent_change": 0.0066,
+          "zero_ratio": 0.388731,
+          "zero_ratio_init": 0.377329,
+          "n_codes": 83886080
+        }
+      ],
+      "mean_sign_flip_frac": 0.18955,
+      "mean_code_change_frac": 0.18955,
+      "mean_l1_latent_change": 0.008278,
+      "mean_zero_ratio": 0.434094,
+      "pooled_n_codes": 2466250752,
+      "cuda0_peak_gib": 9.94,
+      "cuda1_peak_gib": 4.95
+    },
+    "stageB_polish_75pct": {
+      "tag": "StageB-polish-75pct",
+      "steps": 100,
+      "loss_first": 1.937612771987915,
+      "loss_last": 1.4676945209503174,
+      "loss_mean_last20": 1.3620573103427887,
+      "wall_min": 2.49,
+      "cuda0_peak_gib": 12.48,
+      "cuda1_peak_gib": 6.11
+    }
+  },
+  "wall_min_total": 19.8,
+  "peak_mem": {
+    "cuda0_peak_gib": 12.48,
+    "cuda1_peak_gib": 6.11
+  }
+}

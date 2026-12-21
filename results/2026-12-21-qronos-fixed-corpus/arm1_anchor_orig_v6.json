@@ -1,0 +1,94 @@
+{
+ "session": "fixed-corpus-gptaq-qronos-roleq",
+ "date": "2026-12-21",
+ "anchor_kld_ref": 0.40526,
+ "best_honest_ref": 0.38282,
+ "win_gate": 0.002,
+ "arms": {
+  "arm1_anchor_orig_v6": {
+   "kld": 0.40526,
+   "reference_kld": 0.40526,
+   "delta": 0.0,
+   "vocab_mode": "absmax",
+   "detail": {
+    "overall": {
+     "kld_mean": 0.40526,
+     "kld_p95": 2.08619,
+     "kld_p99": 6.59956,
+     "kld_max": 13.87693,
+     "same_top_p": 0.827,
+     "top1_flip_rate": 0.173,
+     "top5_match_rate": 0.9593,
+     "vibe_bench_healthy_kld": false
+    },
+    "by_slice": {
+     "general": {
+      "kld_mean": 0.83626,
+      "kld_p95": 4.04696,
+      "kld_p99": 7.60823,
+      "kld_max": 9.72993,
+      "same_top_p": 0.7055,
+      "top1_flip_rate": 0.2945,
+      "top5_match_rate": 0.9309,
+      "n_tokens": 275
+     },
+     "json_tool": {
+      "kld_mean": 0.45341,
+      "kld_p95": 1.99575,
+      "kld_p99": 6.96464,
+      "kld_max": 13.87693,
+      "same_top_p": 0.8314,
+      "top1_flip_rate": 0.1686,
+      "top5_match_rate": 0.9686,
+      "n_tokens": 350
+     },
+     "long_ctx": {
+      "kld_mean": 0.27279,
+      "kld_p95": 1.63243,
+      "kld_p99": 4.48838,
+      "kld_max": 7.25686,
+      "same_top_p": 0.8581,
+      "top1_flip_rate": 0.1419,
+      "top5_match_rate": 0.9638,
+      "n_tokens": 1022
+     }
+    }
+   },
+   "verdict": "no_gain",
+   "build_wall_min": 1.81,
+   "gamma": null,
+   "mean_shift_rel": null
+  }
+ },
+ "table": [
+  {
+   "label": "arm1_anchor_orig_v6",
+   "kld": 0.40526,
+   "delta": 0.0
+  }
+ ],
+ "corpus": {
+  "n": 192,
+  "sources": {
+   "wikitext": 88,
+   "c4": 61,
+   "glaive-fc": 15,
+   "hermes-fc": 14,
+   "python-code": 14
+  },
+  "corpus_sha256": "6b149409c1df5f690728cd8a71d6cdc9458b8abc681f6f5000af843f2cfda04e",
+  "selected_counts": {
+   "wikitext": 88,
+   "c4": 61,
+   "glaive-fc": 15,
+   "hermes-fc": 14,
+   "python-code": 14
+  },
+  "overlap": {
+   "n_corpus": 192,
+   "n_protected": 14,
+   "hits": 0
+  }
+ },
+ "wall_min": 2.58
+}

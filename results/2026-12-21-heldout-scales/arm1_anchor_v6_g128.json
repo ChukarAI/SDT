@@ -1,0 +1,104 @@
+{
+ "session": "scales-onpolicy-deeper",
+ "date": "2026-12-21",
+ "anchor_kld_ref": 0.40526,
+ "win_gate": 0.002,
+ "lora": true,
+ "factor_lr": 0.001,
+ "arms": {
+  "arm1_anchor_v6_g128": {
+   "vocab_bits": 6,
+   "vocab_group": 128,
+   "total_bpw": 3.9245,
+   "kld": 0.40526,
+   "reference_kld": 0.40526,
+   "drift_vs_ref": 0.0,
+   "detail": {
+    "overall": {
+     "kld_mean": 0.40526,
+     "kld_p95": 2.08619,
+     "kld_p99": 6.59956,
+     "kld_max": 13.87693,
+     "same_top_p": 0.827,
+     "top1_flip_rate": 0.173,
+     "top5_match_rate": 0.9593,
+     "vibe_bench_healthy_kld": false
+    },
+    "by_slice": {
+     "general": {
+      "kld_mean": 0.83626,
+      "kld_p95": 4.04696,
+      "kld_p99": 7.60823,
+      "kld_max": 9.72993,
+      "same_top_p": 0.7055,
+      "top1_flip_rate": 0.2945,
+      "top5_match_rate": 0.9309,
+      "n_tokens": 275
+     },
+     "json_tool": {
+      "kld_mean": 0.45341,
+      "kld_p95": 1.99575,
+      "kld_p99": 6.96464,
+      "kld_max": 13.87693,
+      "same_top_p": 0.8314,
+      "top1_flip_rate": 0.1686,
+      "top5_match_rate": 0.9686,
+      "n_tokens": 350
+     },
+     "long_ctx": {
+      "kld_mean": 0.27279,
+      "kld_p95": 1.63243,
+      "kld_p99": 4.48838,
+      "kld_max": 7.25686,
+      "same_top_p": 0.8581,
+      "top1_flip_rate": 0.1419,
+      "top5_match_rate": 0.9638,
+      "n_tokens": 1022
+     }
+    }
+   }
+  }
+ },
+ "table": [],
+ "corpus": {
+  "n": 192,
+  "sources": {
+   "wikitext": 96,
+   "c4": 64,
+   "hermes-fc": 16,
+   "python-code": 16,
+   "glaive-fc": 16
+  },
+  "overlap": {
+   "n_corpus": 192,
+   "n_protected": 14,
+   "hits": 0
+  },
+  "traces": 60,
+  "splits": {
+   "fit": 96,
+   "val": 32,
+   "heldout": 16,
+   "train_pool": 108
+  }
+ },
+ "bpw": {
+  "body_bpw": 3.0355,
+  "total_bpw": 3.6623,
+  "upgraded_body_fraction": 0.756,
+  "est_size_mb": 751.2,
+  "body_params": 1409286144,
+  "non_body_params": 311288832
+ },
+ "data": {
+  "onpolicy_total": 480,
+  "onpolicy_train": 432,
+  "onpolicy_heldout": 48,
+  "aux_corpus_traces": 252,
+  "split_seed": 20261221
+ },
+ "wall_min": 6.12,
+ "peak_mem": {
+  "cuda0_peak_gib": 13.8
+ }
+}

@@ -1,0 +1,52 @@
+{
+ "status": "done",
+ "kld": 0.8533,
+ "detail": {
+  "overall": {
+   "kld_mean": 0.8533,
+   "kld_p95": 4.33234,
+   "kld_p99": 8.69076,
+   "kld_max": 15.20587,
+   "same_top_p": 0.7219,
+   "top1_flip_rate": 0.2781,
+   "top5_match_rate": 0.9083,
+   "vibe_bench_healthy_kld": false
+  },
+  "by_slice": {
+   "general": {
+    "kld_mean": 1.25025,
+    "kld_p95": 4.67701,
+    "kld_p99": 6.64766,
+    "kld_max": 14.14678,
+    "same_top_p": 0.5891,
+    "top1_flip_rate": 0.4109,
+    "top5_match_rate": 0.8509,
+    "n_tokens": 275
+   },
+   "json_tool": {
+    "kld_mean": 1.86802,
+    "kld_p95": 8.48591,
+    "kld_p99": 11.35494,
+    "kld_max": 15.20587,
+    "same_top_p": 0.58,
+    "top1_flip_rate": 0.42,
+    "top5_match_rate": 0.7914,
+    "n_tokens": 350
+   },
+   "long_ctx": {
+    "kld_mean": 0.39899,
+    "kld_p95": 2.36306,
+    "kld_p99": 4.27701,
+    "kld_max": 6.50933,
+    "same_top_p": 0.8063,
+    "top1_flip_rate": 0.1937,
+    "top5_match_rate": 0.9638,
+    "n_tokens": 1022
+   }
+  }
+ },
+ "n_layers_replaced": 196,
+ "body_bpw": 2.125,
+ "note": "pure ternary group128, A16 (no act quant), embeddings/norms/head FP; GGUF Q2_0 dequant, code mapping bits-1",
+ "wall_min": 0.51
+}
