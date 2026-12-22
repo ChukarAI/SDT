@@ -1,13 +1,16 @@
-# Surgical Dual-Ternary (SDT): Dual Ternary Planes, an Honest Operating Point, and the Measured Floor of Post-Training Recovery on Qwen3-1.7B
+# Surgical Dual-Ternary (SDT): Dual Ternary Planes, an Honest Operating Point, and the Measured Floor of Post-Training Recovery on Qwen3-1.7B and Qwen3-4B
 
 Nikan Wystaf, ChukarAI
 
-Draft, 2026-12-21. Code and raw results: https://github.com/ChukarAI/SDT
+Draft, 2026-12-21. Updated 2026-12-22. Code and raw results: https://github.com/ChukarAI/SDT
 
 Status of this draft: complete write-up of results measured so far.
 The release gate for the first public SDT model, KLD below 0.3 with
-perplexity and benchmark confirmation, has not been reached. No model
-is released with this draft. Missing measurements are listed in
+perplexity and benchmark confirmation, has not been reached on
+Qwen3-1.7B. Qwen3-4B crossed KLD 0.3 at the anchor point on
+2026-12-22 (Section 6.4), but perplexity, benchmark, and export
+confirmation are still missing, so no model is released with this
+draft. Missing measurements are listed in
 Section 10 and are not filled in by estimation anywhere in the text.
 
 ## Abstract
@@ -32,19 +35,29 @@ size and quality at once, from KLD 0.69633 at 5.3779 total bpw to
 0.43345 at 3.5627 total bpw with a 4-bit vocabulary, and 0.40526 with
 a 6-bit vocabulary. On-policy training of scales and norms only, with
 the checkpoint selected on a held-out split rather than on the
-evaluation itself, reached the current best honest point: KLD 0.38282
-against the FP16 teacher at 100 percent T2, 6-bit vocabulary, 3.947
-total bpw including vocabulary scale overhead. A long list of
+evaluation itself, reached KLD 0.38282 against the FP16 teacher at
+100 percent T2, 6-bit vocabulary, 3.947 total bpw including
+vocabulary scale overhead. Light QAT style scale and norm training
+on 2026-12-22 reached the current best honest 1.7B point, KLD
+0.38144 against its session anchor of 0.39506, an improvement of
+only 0.00138 over 0.38282 and therefore below the 0.002 win gate
+against that earlier point. The same operating point on Qwen3-4B
+measured KLD 0.25406 at 3.713 total bpw with no scale training at
+all, the first SDT point below 0.3, while scale training did not
+improve the 4B 6-bit point. A long list of
 post-training levers was then tested and closed with published
 numbers: bias correction, CAT-Q style modulation, rotation
 preprocessing, Dynamic KL, straight-through block training, AYOT
 calibration, drift-only Hessian compensation, one-shot GPTAQ,
 one-shot Qronos adaptation, and RoleQ scale placement transferred
 without the rest of its pipeline. The goal set for this phase, KLD
-below 0.3 without quantization-aware training (QAT), was not reached.
-The measured evidence says the remaining gap is the part QAT is known
-to close, and a light QAT run, staged behind hard gates and dependent
-on sponsor compute, is the next step. A second branch, SDT for image
+below 0.3 on Qwen3-1.7B, was not reached, with or without the light
+QAT sessions reported here. The measured evidence says the remaining
+1.7B gap is the part stronger QAT is known to close, and sequential
+error compensation followed by medium QAT, staged behind hard gates,
+is the next step. At 4B the anchor alone is already below 0.3, which
+makes perplexity, benchmark, and export confirmation for that size
+the nearest release path. A second branch, SDT for image
 generation models starting from a small open model, was recorded on
 2026-12-21 as future work.
 
@@ -73,6 +86,12 @@ generation models starting from a small open model, was recorded on
   RoleQ placement alone. The below-0.3-without-QAT goal was set and
   tested the same day. The image-model branch was recorded the same
   day.
+- 2026-12-22: light QAT style scale and norm sessions on Qwen3-1.7B
+  and the first Qwen3-4B scaling session, reported in Section 6.4.
+  The 1.7B best honest point moved to 0.38144 and the 4B anchor
+  measured 0.25406. One full-token arm was lost mid-run to a kernel
+  stop before its snapshot reached disk; the loss and the rerun are
+  recorded in Section 6.4.
 
 Every session judged each arm only against the anchor of the same
 session and the same operating point, with a win gate of 0.002 KLD.
@@ -343,6 +362,82 @@ rounds measured 0.69969 and 0.72090 and did not replicate it. The
 pilot is reported because it motivated the scale-training protocol of
 Section 6.1, not as a result in its own right.
 
+### 6.4 Light QAT sessions and the first 4B scaling point (2026-12-22)
+
+On 2026-12-22 the scale and norm recipe was rerun as a light QAT
+style session on Qwen3-1.7B, training against the original model
+logits on the same held-out protocol, starting from an
+asymmetric-clip vocabulary anchor. The absmax anchor measured
+0.39594 at 3.9393 total bpw and the asymmetric-clip anchor 0.39506
+at 3.9619 total bpw, a difference of 0.00088, below the win gate.
+Scale and norm training from the asymmetric-clip anchor (scale
+learning rate 5e-6, norm learning rate 2.5e-6) reached KLD 0.38144,
+a win of 0.01362 against its session anchor, with the checkpoint
+selected at step 300 of a 900-step schedule by held-out KLD
+(1.07289 to 0.99299) and early stop at step 500. Slice detail at
+that point: general 0.63323, JSON and tool 0.46257, long context
+0.28590; top-1 flip rate 0.1627, top-5 match rate 0.969. Three
+further arms in the same session (lower learning rate, longer
+schedule, auxiliary data) ended in GPU out-of-memory errors and
+produced no measurement. Against the previous best honest point of
+0.38282 the improvement is 0.00138, below the win gate, so this
+session confirms the scale and norm lever at the new anchor rather
+than moving the headline by itself.
+
+Two follow-up arms at a larger token budget did not help. A repeat
+of the base recipe (qat3b) reached only 0.38913 against the same
+0.39506 anchor (best held-out step 650, held-out 1.07265 to
+0.97614, early stop at step 850 of 900), worse on the canonical
+eval than the reduced-budget arm despite better held-out. A longer
+schedule arm (qat5b, 1800 planned steps) reached 0.40549, worse
+than its anchor by 0.01043 (best held-out step 500, stopped at step
+700). More tokens and a longer schedule in this recipe did not
+help, and held-out selection again ranked checkpoints inside an arm
+without reliably ranking arms. The below-0.3 gate on Qwen3-1.7B is
+still not reached, and no model release follows from these
+sessions.
+
+One engineering loss is recorded plainly. The first full-token
+attempt died at step 500 of 900 after a brief connectivity drop and
+a kernel stop. Its best held-out at that point was 0.98027, but the
+best snapshot existed only in memory and the checkpoint was written
+only at arm end, so the whole arm was lost and only the two anchor
+records survived. The rerun reproduced the same held-out trajectory
+to step 500 and completed as qat3b above. Later runs checkpoint
+every 50 steps, write the best snapshot to disk on each held-out
+improvement, and back results up outside the session after every
+arm.
+
+The same operating point was then measured on Qwen3-4B, full T2
+coverage with a compressed vocabulary, in a memory-light driver
+that streams code banks and Hessians from disk. The anchors alone
+crossed the 0.3 line:
+
+| Arm | Configuration | Total bpw | KLD |
+|---|---|---:|---:|
+| arm1 anchor | 6-bit vocabulary, absmax | 3.713 | **0.25406** |
+| arm2 anchor | 6-bit vocabulary, asym_clip | 3.725 | 0.25552 |
+| arm3 anchor | 4-bit vocabulary, absmax | 3.520 | 0.27634 |
+| arm4 anchor | 4-bit vocabulary, asym_clip | 3.532 | 0.26932 |
+| arm5 scales | 6-bit asym_clip, base schedule | 3.725 | 0.25947 |
+| arm6 scales | 4-bit asym_clip, base schedule | 3.532 | 0.26601 |
+
+The best 4B point is the plain 6-bit absmax anchor, KLD 0.25406 at
+3.713 total bpw, with no scale training. Scale and norm training
+from the 6-bit asymmetric-clip anchor gave 0.25947, worse than its
+0.25552 anchor by 0.00395 (best held-out step 500, stopped at step
+700), so at 4B the recovery lever that helped at 1.7B did not help
+the 6-bit point. At 4-bit it gave 0.26601 against a 0.26932 anchor,
+a win of 0.00331 that still does not reach the 6-bit anchor. Slice
+detail at the best 4B point: general 0.41832, JSON and tool
+0.34152, long context 0.17991; top-1 flip rate 0.1384, top-5 match
+rate 0.9769. Two readings are licensed and no more: the operating
+point scales, in that a larger model at the same format sits well
+below the 1.7B floor; and the 1.7B difficulty is partly a small
+model effect, not only a format effect. Perplexity, benchmark, and
+export confirmation at 4B are still missing (Section 10), so the
+0.25406 point is a KLD result, not yet a releasable model.
+
 ## 7. Calibration, vocabulary quantizer, and measurement integrity
 
 ### 7.1 Large Hessian calibration
@@ -452,11 +547,16 @@ comparison exists yet.
 
 ### 9.1 The measured floor and the below-0.3 question
 
-The goal for this phase was KLD below 0.3 without QAT. It was not
-reached. The best honest point is 0.38282, and the levers that
-remained after it each returned less than hoped: large Hessian
-calibration 0.00655 on the anchor, vocabulary quantizer upgrade
-0.00031 at 6-bit, and error compensation in one-shot form negative.
+The goal for this phase was KLD below 0.3 without QAT on
+Qwen3-1.7B. It was not reached, and the light QAT sessions of
+Section 6.4 did not reach it either: the best honest 1.7B point is
+0.38144, and the levers that remained after 0.38282 each returned
+less than hoped: large Hessian calibration 0.00655 on the anchor,
+vocabulary quantizer upgrade 0.00031 at 6-bit, error compensation
+in one-shot form negative, and larger token budgets in scale
+training negative (qat3b 0.38913, qat5b 0.40549). At Qwen3-4B the
+same format measured 0.25406 at the anchor, below 0.3 with no
+recovery training, so the floor is size dependent.
 A literature review found no verified 2025 to 2026 PTQ paper that is
 near-lossless at a true total of 3 to 4 bpw on Qwen models of 1B to
 4B with comparable KLD evidence; good published numbers usually carry
@@ -489,7 +589,7 @@ Q2_K 0.535481 at 0.88 GB, IQ3_S 0.247392 at 1.00 GB, Q3_K_M
 differs from ours in reference precision, evaluation text, and
 tooling, so the numbers are not directly comparable and no
 equal-protocol claim is made. Read only as a rough placement, the
-SDT point at KLD 0.38282 and about 0.83 GB sits better than Q2_K at
+SDT 1.7B point at KLD 0.38144 and about 0.83 GB sits better than Q2_K at
 smaller size, and weaker than IQ3_S. A protocol-matched comparison
 at equal total size remains missing (Section 10).
 
@@ -499,22 +599,28 @@ Comparable published ternary models at this size rely on heavy
 retraining whose recipe is not public. SDT differs by keeping the
 dual-plane format and the ready-made base model, so a light QAT stage
 only has to teach scales, norms, and a small set of continuous
-parameters to live inside the format, starting from the 0.38282 point
-instead of from scratch. Published evidence that QAT from a
+parameters to live inside the format, starting from the 0.38144 point
+instead of from scratch. The light form of this stage has now run
+(Section 6.4) and confirmed the lever without crossing 0.3 at 1.7B;
+what remains is the medium form, more trainable parameters and a
+larger distillation budget, not a repeat of the light recipe at a
+larger token count, which already failed. Published evidence that QAT from a
 pretrained checkpoint can be cheap exists for a 1.3B ternary model
 trained with distillation on about 100M tokens, a few GPU-hours on
 one high-end card. The plan is staged with hard gates: freeze and
 assert the corpus and reproduce the anchor before any training spend;
-run the sequential compensation session; then light QAT from the best
-post-training point, scales and norms first, codes frozen, early stop
-on held-out KLD, with a KLD report after every stage and a hard stop
-if a stage misses its gate. If KLD goes below 0.3, perplexity,
-benchmark, and matched-format comparisons follow before any model
-release. If it does not, the full result is published and the
-measured floor is stated plainly. This step depends on sponsor
-compute; the ask, evidence table, and gates are prepared, and public
-credit is given only after support has landed and been used. No
-sponsor is named in this draft.
+run the sequential compensation session; then medium QAT from the
+best point, early stop on held-out KLD, with a KLD report after
+every stage and a hard stop if a stage misses its gate. In parallel,
+the 4B point at 0.25406 needs perplexity, benchmark, export, and
+matched-format measurement, which is the nearest path to a first
+released SDT model. If 1.7B KLD goes below 0.3, the same
+confirmation follows before any model release. If it does not, the
+full result is published and the measured floor is stated plainly.
+The medium stage depends on sponsor compute; the ask, evidence
+table, and gates are prepared, and public credit is given only
+after support has landed and been used. No sponsor is named in this
+draft.
 
 ### 9.3 Kernel co-design
 
@@ -595,11 +701,11 @@ yet and none is claimed.
   not exist yet. The external GGUF numbers in Section 9.1 use a
   different protocol and are placement context only, not a matched
   comparison.
-- Eval slices at the new operating point are not reported separately.
-  The headline KLD is dominated by the long-context slice; general
-  and JSON and tool slices at the 0.38282 point, including the
-  schema_break, thinking_burnout, and repetition_loop diagnostics the
-  format was designed around, still need to be measured and reported.
+- Eval slices are now reported for the 0.38144 1.7B point and the
+  0.25406 4B point (Section 6.4), and the headline KLD is dominated
+  by the long-context slice in both. The schema_break,
+  thinking_burnout, and repetition_loop diagnostics the format was
+  designed around still need to be measured and reported.
   The small eval, under two thousand tokens in Phase 1 slices, makes
   p99 and max directional.
 - Held-out versus canonical disagreement is unresolved (Section 7.1).
@@ -608,11 +714,12 @@ yet and none is claimed.
   later configurations held-out improvement accompanied canonical
   worsening. A larger, fixed held-out set aligned with the canonical
   slices is needed before QAT checkpoint selection can be trusted.
-- One model, one size. All headline evidence is Qwen3-1.7B. A
-  Qwen3-4B PTQ scaling run was queued and had not returned a result
-  at the time of writing, and the vocabulary operating point has not
-  been tested at 4B. Nothing here licenses claims about other sizes,
-  families, or mixture-of-experts models.
+- Two sizes, one family. Headline evidence is Qwen3-1.7B, with one
+  Qwen3-4B scaling session (Section 6.4) at the same operating
+  point. Nothing here licenses claims about other families,
+  mixture-of-experts models, or sizes beyond the two measured. The
+  4B point has no perplexity, benchmark, or export confirmation
+  yet.
 - Baseline fairness. The Phase-1 INT4 control reuses SDT's layer plan
   instead of its own ranking, and CAT-Q has not been measured on this
   evaluation at equal total size.
@@ -633,18 +740,20 @@ SDT began as a surgical allocation hypothesis and was corrected by
 measurement twice: low second-plane coverage loses to INT4 at equal
 size, and an FP16 vocabulary tensor was consuming the budget the body
 needed. At the corrected operating point, full dual-ternary coverage
-with a 6-bit vocabulary at 3.947 total bpw, held-out-selected scale
-and norm training reaches KLD 0.38282 against the FP16 teacher. A
-broad set of post-training levers was tested and closed with
-published numbers, the calibration corpus was frozen with verifiable
-hashes, and two measurement artifacts, streaming-corpus drift and
-TF32 matmul, were caught, corrected, and recorded. KLD below 0.3
-without QAT was the goal for this phase and was not reached. The next
-step is a gated light QAT run dependent on sponsor compute, preceded
-by the prepared sequential error-compensation session, followed by
-perplexity, benchmark, and matched-format measurement before any
-model release. The image-model branch is recorded as future work
-behind the text quality gate.
+with a 6-bit vocabulary, held-out-selected scale and norm training
+reaches KLD 0.38144 on Qwen3-1.7B against the FP16 teacher, and the
+plain anchor reaches 0.25406 on Qwen3-4B at 3.713 total bpw, the
+first SDT point below 0.3. A broad set of post-training levers was
+tested and closed with published numbers, the calibration corpus was
+frozen with verifiable hashes, and two measurement artifacts,
+streaming-corpus drift and TF32 matmul, were caught, corrected, and
+recorded. KLD below 0.3 on Qwen3-1.7B was the goal for this phase
+and was not reached, with or without light QAT. The next steps are
+the prepared sequential error-compensation session and a gated
+medium QAT run for 1.7B, and perplexity, benchmark, export, and
+matched-format measurement for the 4B point before any model
+release. The image-model branch is recorded as future work behind
+the text quality gate.
 
 ## 12. Reproducibility
 
@@ -677,6 +786,6 @@ not cited.
 - Xylolabs Qwen3-1.7B GGUF model card, external KLD figures cited
   in Section 9.1: https://huggingface.co/Xylolabs/Qwen3-1.7B-GGUF
 - Project-internal sources: SDT_SPEC.md; Phase-1 results; session
-  logs of 2026-12-20 and 2026-12-21; surgery research note of
+  logs of 2026-12-20, 2026-12-21, and 2026-12-22; surgery research note of
   2026-12-21; kernel co-design note of 2026-12-17; fixed-corpus
   documentation; sequential GPTAQ preparation note.
