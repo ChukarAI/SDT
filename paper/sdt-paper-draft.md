@@ -63,7 +63,16 @@ expected to address, and that expectation is not yet a measurement.
 A code and scale audit on the same checkpoint measured a file-size
 saving of 0.20617 total bpw from entropy coding of the ternary codes
 plus 8-bit logarithmic scales, with transcode-on-load and unmeasured
-scale-rounding KLD cost caveats (Section 6.5). At 4B the anchor alone is already below 0.3, which
+scale-rounding KLD cost caveats (Section 6.5). A dual-plane GSQ
+pilot on 4 of 28 blocks (Section 6.6) then tested code-level
+assignment training from that checkpoint: against a same-session
+base of 0.35346, a refit-only control gained 0.00049, while GSQ
+with limited scale learning reached 0.33130 (gain 0.02216) and
+GSQ with frozen scales reached 0.33285 (gain 0.02061, best
+intermediate point 0.32316 after block 18), passing both pilot
+gates of 0.0015 and 0.005. Only 4 blocks were trained, the result
+is not extrapolated to the full model, and KLD below 0.3 was
+still not reached. At 4B the anchor alone is already below 0.3, which
 makes perplexity, benchmark, and export confirmation for that size
 the nearest release path. A second branch, SDT for image
 generation models starting from a small open model, was recorded on
@@ -104,7 +113,10 @@ generation models starting from a small open model, was recorded on
   medium QAT arms on Qwen3-1.7B, reported in Section 6.5. The best
   honest 1.7B point moved to 0.35844, still above the 0.3 gate. A
   code and scale entropy audit on the same checkpoint is reported in
-  the same section.
+  the same section. A dual-plane GSQ pilot on blocks 0, 9, 18, and
+  27 followed the same day (Section 6.6): both GSQ arms passed the
+  pilot gates against a refit-only control, with no extrapolation
+  to the full 28-block model.
 
 Every session judged each arm only against the anchor of the same
 session and the same operating point, with a win gate of 0.002 KLD.
@@ -515,6 +527,66 @@ themselves changes no weight value.
 
 ![Entropy and scale saving](figures/fig6_entropy_saving.png)
 
+### 6.6 Dual-plane GSQ pilot on 4 of 28 blocks (2026-12-23)
+
+Scale training saturates because diagonal scales cannot flip a
+wrong sign or zero assignment in the ternary codes (Section 6.5).
+The next lever is code-level assignment training: GSQ-style
+learning of sign and mask logits for both ternary planes, soft
+during training with temperature annealed to hard -1, 0, +1
+codes, initialized from the current checkpoint codes so the
+hardened start reproduces them exactly. KLD was measured only
+on hardened codes after each block. The pilot trained blocks
+0, 9, 18, and 27 of 28 in stages (q and k projections, then
+v and o, then the MLP), with a closed-form scale refit after
+hardening in every arm, accepted only on held-out improvement.
+Two gates were set in advance: an improvement of at least
+0.0015 as a signal to continue, and at least 0.005 to justify
+a full 28-block run. Total pilot wall time was 156.88 minutes.
+
+The session reproduced the plain anchor at 0.39506 and the
+sequential GPTAQ anchor at 0.38805 exactly. The checkpoint
+anchor with medqat3 scales measured 0.35346 against its
+reference value of 0.35844 from Section 6.5, a drift of
+0.00498 whose cause is not yet identified: the applied scale
+parameters match the checkpoint file by checksum, and a
+rebuild re-measurement gave the identical 0.35346. The
+0.35346 reading is therefore used only as the same-session
+base for judging the pilot arms, and it is not claimed as a
+new best point. The best honest 1.7B point remains 0.35844
+until the drift is explained.
+
+| Arm | Block 0 | Block 9 | Block 18 | Block 27 | Final gain vs base |
+|---|---:|---:|---:|---:|---:|
+| Refit only (control) | 0.35346 | 0.35297 | 0.35297 | 0.35297 | 0.00049 |
+| GSQ, limited scale learning | 0.34541 | 0.33761 | 0.33721 | **0.33130** | **0.02216** |
+| GSQ, frozen scales | 0.34028 | 0.32960 | **0.32316** | 0.33285 | 0.02061 |
+
+The refit-only control gained 0.00049 and passed neither gate,
+so the GSQ gains are not attributable to scale refitting. Both
+GSQ arms passed both gates by a wide margin. The limited-scale
+arm improved monotonically and finished best at 0.33130. The
+frozen-scale arm reached the best intermediate point, 0.32316
+after block 18, then block 27 worsened it by 0.00969 to
+0.33285, which is why the prepared full run keeps a best
+snapshot and can roll back a block that worsens canonical KLD.
+Code flip rates stayed in the expected range for the second
+plane and were much smaller for the first plane, consistent
+with the second plane carrying most of the correctable error.
+
+Three caveats are part of the result. Only 4 of 28 blocks
+were trained, and the gain is not extrapolated to the full
+model: later blocks may add less, or interact. KLD below 0.3
+was not reached; the best intermediate pilot point, 0.32316,
+is still above the gate, and it is a partial-model point, not
+a releasable checkpoint. The anchor drift of 0.00498 is
+unexplained, so pilot gains are judged only against the
+same-session base. A full 28-block limited-scale run is
+prepared and waits on compute quota, which resets on
+2026-12-26.
+
+![GSQ dual-plane pilot](figures/fig7_gsq_pilot.png)
+
 
 ## 7. Calibration, vocabulary quantizer, and measurement integrity
 
@@ -830,7 +902,8 @@ frozen with verifiable hashes, and two measurement artifacts,
 streaming-corpus drift and TF32 matmul, were caught, corrected, and
 recorded. KLD below 0.3 on Qwen3-1.7B was the goal for this phase
 and was not reached, with or without light and medium QAT. The
-next steps are gated code-level assignment training for 1.7B, and
+next steps are the full 28-block GSQ run for 1.7B (pilot in
+Section 6.6, waiting on compute quota), and
 perplexity, benchmark, export, and
 matched-format measurement for the 4B point before any model
 release. The image-model branch is recorded as future work behind
