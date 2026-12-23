@@ -1,0 +1,58 @@
+{
+ "session": "gsq-pilot",
+ "model": "Qwen/Qwen3-1.7B",
+ "pilot_blocks": [
+  0,
+  9,
+  18,
+  27
+ ],
+ "anchors": {
+  "plain": {
+   "kld": 0.39506,
+   "reference": 0.39506,
+   "drift": 0.0
+  },
+  "gptaq": {
+   "kld": 0.38805,
+   "reference": 0.38805,
+   "drift": 0.0
+  },
+  "best_diag": {
+   "file_checksum": "728eca4176014f89545342b7926e0983b84860f55d2641c9969c9e8c4d845d49",
+   "applied_checksum": "728eca4176014f89545342b7926e0983b84860f55d2641c9969c9e8c4d845d49",
+   "checksum_match": true
+  },
+  "best": {
+   "kld": 0.35346,
+   "reference": 0.35844,
+   "drift": 0.0049799999999999844
+  },
+  "best_rebuild": {
+   "kld": 0.35346,
+   "reference": 0.35844,
+   "drift": 0.0049799999999999844,
+   "delta_vs_first": 0.0
+  }
+ },
+ "arms": {},
+ "gates": {
+  "signal_kld_gain": 0.0015,
+  "full_run_kld_gain": 0.005,
+  "flip_plane1_range": [
+   0.02,
+   0.2
+  ],
+  "flip_plane2_range": [
+   0.03,
+   0.3
+  ]
+ },
+ "bpw_total_vocab6_asym": 3.9619123465034054,
+ "wall_min": 9.26,
+ "peak_mem": {
+  "cpu_peak_gib": 27.42,
+  "cuda0_peak_gib": 9.77,
+  "cuda1_peak_gib": 4.95
+ }
+}
