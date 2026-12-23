@@ -1,0 +1,27 @@
+{
+ "arm": "limited",
+ "block": 18,
+ "stage": "q",
+ "steps": 192,
+ "lr_peak": 0.0006,
+ "scale_lr": 5e-05,
+ "loss_first": 11.41742753982544,
+ "loss_last": 0.5983043909072876,
+ "held_block_mse_init_hard": 1.4075428453136662,
+ "held_block_mse_soft": 1.3915145557434832,
+ "held_block_mse_hard": 1.4024414187734895,
+ "soft_hard_gap_rel": 0.007852496393160718,
+ "layers": {
+  "model.layers.18.self_attn.q_proj": {
+   "flip_rate_plane1": 0.0053632259368896484,
+   "flip_rate_plane2": 0.07100892066955566,
+   "zero_ratio_plane1": 0.44475317001342773,
+   "zero_ratio_plane2": 0.3468031883239746,
+   "dlog_s_abs_p50": 0.0006475735572166741,
+   "dlog_s_abs_p95": 0.0006475735572166741,
+   "ratio_min": 0.25999197363853455,
+   "ratio_max": 0.4300127923488617
+  }
+ },
+ "wall_min": 0.49
+}
