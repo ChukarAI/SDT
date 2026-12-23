@@ -155,3 +155,26 @@ ax.set_title("Code and scale audit saving: 0.20617 total bpw combined")
 ax.set_xlim(0, 0.14)
 ax.invert_yaxis()
 save(fig, "fig6_entropy_saving")
+
+# 7. GSQ dual-plane pilot, 4 of 28 blocks, 2026-12-23
+blocks7 = [0, 9, 18, 27]
+limited7 = [0.34541, 0.33761, 0.33721, 0.33130]
+frozen7 = [0.34028, 0.32960, 0.32316, 0.33285]
+refit7 = [0.35346, 0.35297, 0.35297, 0.35297]
+fig, ax = plt.subplots(figsize=(8.2, 4.8))
+ax.axhline(0.35346, color=GREY, lw=1.4, ls=":")
+ax.text(27, 0.3546, "Same-session base 0.35346", color=GREY, fontsize=9, ha="right")
+ax.axhline(0.30, color=BAD, lw=1.6, ls="--")
+ax.text(27, 0.303, "Release gate 0.30 (not reached)", color=BAD, fontsize=9.5, ha="right")
+ax.plot(blocks7, refit7, color=GREY, lw=2.0, marker="s", ms=7, label="Refit only (control), final 0.35297")
+ax.plot(blocks7, limited7, color=ACCENT, lw=2.4, marker="o", ms=8, label="GSQ limited scale, final 0.33130")
+ax.plot(blocks7, frozen7, color=BLUE, lw=2.4, marker="^", ms=8, label="GSQ frozen scale, final 0.33285")
+for x, y in zip(blocks7, limited7):
+    ax.annotate(f"{y:.5f}", (x, y), textcoords="offset points", xytext=(0, 10), ha="center", fontsize=9, color=ACCENT, fontweight="bold")
+for x, y in zip(blocks7, frozen7):
+    ax.annotate(f"{y:.5f}", (x, y), textcoords="offset points", xytext=(0, -18), ha="center", fontsize=9, color=BLUE, fontweight="bold")
+ax.set_xticks(blocks7); ax.set_xlabel("Pilot block completed (4 of 28 blocks only, no extrapolation)")
+ax.set_ylabel("KLD vs FP16 teacher (lower is better)")
+ax.set_title("GSQ dual-plane pilot on Qwen3-1.7B, 2026-12-23")
+ax.set_ylim(0.29, 0.365); ax.legend(frameon=False, fontsize=9, loc="lower left")
+save(fig, "fig7_gsq_pilot")
