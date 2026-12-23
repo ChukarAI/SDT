@@ -1,0 +1,200 @@
+{
+ "body_params_counted": 1409286144,
+ "alpha_itemsize_bytes": 4,
+ "row_bias_storage_sizes": {
+  "8192": 84,
+  "4096": 56,
+  "24576": 56
+ },
+ "planes": {
+  "T1": {
+   "counts": {
+    "-1": 366498969,
+    "0": 692495401,
+    "1": 350291774
+   },
+   "rates": {
+    "-1": 0.26006001021180836,
+    "0": 0.49138026649043676,
+    "1": 0.24855972329775491
+   },
+   "zero_rate": 0.49138026649043676,
+   "entropy_bits_per_code": 1.5082177506873196
+  },
+  "T2": {
+   "counts": {
+    "-1": 462671658,
+    "0": 488759261,
+    "1": 457855225
+   },
+   "rates": {
+    "-1": 0.3283021407467978,
+    "0": 0.34681335872127894,
+    "1": 0.3248845005319232
+   },
+   "zero_rate": 0.34681335872127894,
+   "entropy_bits_per_code": 1.5843636131224255
+  }
+ },
+ "joint": {
+  "counts_3x3_row_t1_col_t2": {
+   "-1,-1": 99928601,
+   "-1,0": 111057502,
+   "-1,1": 155512866,
+   "0,-1": 212551651,
+   "0,0": 271680838,
+   "0,1": 208262912,
+   "1,-1": 150191406,
+   "1,0": 106020921,
+   "1,1": 94079447
+  },
+  "entropy_bits_per_weight_pair": 3.0732942392180633,
+  "fixed_packing_bits_per_weight_pair": 3.2,
+  "saving_vs_fixed_bpw_body": 0.12670576078193685,
+  "saving_vs_fixed_bpw_total": 0.10378197726093293,
+  "sum_marginal_entropies": 3.092581363809745
+ },
+ "alpha1": {
+  "count": 11010048,
+  "min": 9.99999993922529e-09,
+  "max": 1.50449538230896,
+  "mean": 0.04565379023551941,
+  "median": 0.04399509355425835,
+  "negative_or_zero": 0
+ },
+ "alpha2": {
+  "count": 11010048,
+  "min": 2.5000002068509275e-09,
+  "max": 0.6414724588394165,
+  "mean": 0.016416940838098526,
+  "median": 0.01588825136423111,
+  "negative_or_zero": 0
+ },
+ "scale_compression": {
+  "groups_g128": 11010048,
+  "scale_count": 22020096,
+  "denominator_total_params": 1720574976,
+  "fp16_to_8bit_log_saving_bpw_total": 0.10238482510627889,
+  "fp16_to_8bit_log_saving_bpw_body": 0.125,
+  "bank_dtype_to_8bit_saving_bpw_total": 0.30715447531883666
+ },
+ "group_energy_proxy": {
+  "quantized_weight_energy": {
+   "n_groups": 11010048,
+   "shares": {
+    "top_0.005": 0.029275548978980322,
+    "top_0.01": 0.0449086583306143,
+    "top_0.02": 0.07116918951221202,
+    "top_0.05": 0.13322245873273303,
+    "top_0.1": 0.21477943685955542
+   },
+   "note": "PROXY only: energy of quantized weight / plane 2, not Hessian-weighted residual vs FP weights; gate 0.15 does not apply to this number"
+  },
+  "second_plane_energy": {
+   "n_groups": 11010048,
+   "shares": {
+    "top_0.005": 0.03603645882359347,
+    "top_0.01": 0.0564674478236874,
+    "top_0.02": 0.08834888052154374,
+    "top_0.05": 0.1599207815386184,
+    "top_0.1": 0.24941351734239128
+   },
+   "note": "PROXY only: energy of quantized weight / plane 2, not Hessian-weighted residual vs FP weights; gate 0.15 does not apply to this number"
+  }
+ },
+ "integrity": {
+  "storages": 1176,
+  "consumed": 1176,
+  "matrices": 196,
+  "layers": 28,
+  "entry_keys": [
+   "code1",
+   "code2",
+   "alpha1",
+   "alpha2",
+   "row_bias",
+   "dead_mask"
+  ],
+  "done_blocks_from_pickle_metadata": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27
+  ],
+  "code_values_verified": [
+   -1,
+   0,
+   1
+  ],
+  "alpha_dtype": "float32",
+  "row_bias_dtype": "float32",
+  "dead_mask_dtype": "bool",
+  "dead_mask_true_total": 0,
+  "dead_mask_matrices_with_any": 0,
+  "method": "zip raw storages + pickletools metadata, pickle never executed"
+ },
+ "per_matrix_extremes": {
+  "zero_rate_t1": {
+   "min": {
+    "layer": 27,
+    "matrix": "down_proj",
+    "zero_rate_t1": 0.37722984949747723,
+    "zero_rate_t2": 0.2860395908355713
+   },
+   "max": {
+    "layer": 24,
+    "matrix": "v_proj",
+    "zero_rate_t1": 0.5544390678405762,
+    "zero_rate_t2": 0.33141469955444336
+   }
+  },
+  "zero_rate_t2": {
+   "min": {
+    "layer": 27,
+    "matrix": "down_proj",
+    "zero_rate_t1": 0.37722984949747723,
+    "zero_rate_t2": 0.2860395908355713
+   },
+   "max": {
+    "layer": 1,
+    "matrix": "down_proj",
+    "zero_rate_t1": 0.5193909804026285,
+    "zero_rate_t2": 0.3617692788441976
+   }
+  }
+ },
+ "verdict": {
+  "entropy_saving_bpw_total": 0.10378197726093293,
+  "scale_saving_bpw_total": 0.10238482510627889,
+  "combined_saving_bpw_total": 0.2061668023672118,
+  "entropy_gate": ">=0.10 bpw total implement; >=0.05 if decoder simple; <0.05 close",
+  "entropy_gate_result": "PASS on entropy alone (0.10378 > 0.10), before scale compression",
+  "caveat": "file-size saving with transcode at load; resident decode per token not claimed. Scale 8-bit log rounding KLD cost must be measured separately.",
+  "outlier_gate_result": "UNDECIDED: proxy only, teacher FP weights and Hessian diagonal not available locally",
+  "pilot_readiness": "bank integrity verified, ready as GSQ pilot input"
+ }
+}
