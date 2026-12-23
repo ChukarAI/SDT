@@ -122,3 +122,36 @@ ax.set_title("Phase-1 sweep: low-coverage surgical hypothesis fails")
 ax.set_xticks(cov); ax.legend(frameon=False, fontsize=9.5, loc="lower left")
 save(fig, "fig4_phase1_pareto")
 print("done")
+
+# 5. KLD progression including 2026-12-23 sequential GPTAQ + medium QAT
+labels5 = ["Anchor\nasym_clip", "Sequential\nGPTAQ", "medqat1\nlow LR", "medqat2\nlow LR seed 2", "medqat3\nbase LR\n(best honest)"]
+vals5 = [0.39506, 0.38805, 0.35866, 0.36675, 0.35844]
+fig, ax = plt.subplots(figsize=(8.2, 4.6))
+ax.plot(range(5), vals5, color=ACCENT, lw=2.4, marker="o", ms=8, zorder=3)
+ax.axhline(0.38144, color=GREY, lw=1.4, ls=":")
+ax.text(3.55, 0.3835, "Previous best 0.38144", color=GREY, fontsize=9, ha="right")
+ax.axhline(0.30, color=BAD, lw=1.6, ls="--")
+ax.text(0.02, 0.305, "Release gate: KLD below 0.30 (not reached, gap 0.05844)", color=BAD, fontsize=9.5)
+for i, v in enumerate(vals5):
+    ax.annotate(f"{v:.5f}", (i, v), textcoords="offset points", xytext=(0, 12),
+                ha="center", fontsize=10, fontweight="bold", color=INK)
+ax.set_xticks(range(5)); ax.set_xticklabels(labels5, fontsize=9)
+ax.set_ylabel("KLD vs FP16 teacher (lower is better)")
+ax.set_title("Sequential GPTAQ and medium QAT on Qwen3-1.7B, 2026-12-23, 3.962 total bpw")
+ax.set_ylim(0.27, 0.43)
+save(fig, "fig5_gptaq_medqat")
+
+# 6. Entropy and scale file-size saving breakdown
+fig, ax = plt.subplots(figsize=(8.2, 4.2))
+parts = ["Entropy coding\nof ternary codes", "8-bit log scales\ninstead of FP16"]
+saves = [0.10378, 0.10238]
+bars = ax.barh(parts, saves, color=[ACCENT, BLUE], height=0.45)
+for b, v in zip(bars, saves):
+    ax.annotate(f"{v:.5f} bpw", (v, b.get_y() + b.get_height()/2),
+                textcoords="offset points", xytext=(8, 0), va="center",
+                fontsize=10, fontweight="bold", color=INK)
+ax.set_xlabel("Measured file-size saving, total bpw (transcode at load)")
+ax.set_title("Code and scale audit saving: 0.20617 total bpw combined")
+ax.set_xlim(0, 0.14)
+ax.invert_yaxis()
+save(fig, "fig6_entropy_saving")
