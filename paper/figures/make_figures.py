@@ -178,3 +178,19 @@ ax.set_ylabel("KLD vs FP16 teacher (lower is better)")
 ax.set_title("GSQ dual-plane pilot on Qwen3-1.7B, 2026-12-23")
 ax.set_ylim(0.29, 0.365); ax.legend(frameon=False, fontsize=9, loc="lower left")
 save(fig, "fig7_gsq_pilot")
+
+# 8. Full sequential GSQ, 28 blocks, 2026-12-24
+labels8 = ["Same-session\nbase", "GSQ pilot\n4 blocks\nlimited scale", "Full sequential GSQ\n28 blocks, best snapshot\nafter block 18", "Full GSQ\nfp_act"]
+vals8 = [0.35346, 0.33130, 0.32450, 0.32062]
+fig, ax = plt.subplots(figsize=(8.2, 4.6))
+ax.plot(range(4), vals8, color=ACCENT, lw=2.4, marker="o", ms=8, zorder=3)
+ax.axhline(0.30, color=BAD, lw=1.6, ls="--")
+ax.text(0.02, 0.303, "Release gate: KLD below 0.30 (not reached, gap 0.02450)", color=BAD, fontsize=9.5)
+for i, v in enumerate(vals8):
+    ax.annotate(f"{v:.5f}", (i, v), textcoords="offset points", xytext=(0, 12),
+                ha="center", fontsize=10, fontweight="bold", color=INK)
+ax.set_xticks(range(4)); ax.set_xticklabels(labels8, fontsize=9)
+ax.set_ylabel("KLD vs FP16 teacher (lower is better)")
+ax.set_title("Full sequential GSQ on Qwen3-1.7B, 2026-12-24, 3.9619 total bpw, 531 minutes")
+ax.set_ylim(0.29, 0.375)
+save(fig, "fig8_gsq_full")
