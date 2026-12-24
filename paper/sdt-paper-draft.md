@@ -2,7 +2,7 @@
 
 Nikan Wystaf, ChukarAI
 
-Draft, 2026-12-21. Updated 2026-12-23. Code and raw results: https://github.com/ChukarAI/SDT
+Draft, 2026-12-21. Updated 2026-12-24. Code and raw results: https://github.com/ChukarAI/SDT
 
 Status of this draft: complete write-up of results measured so far.
 The release gate for the first public SDT model, KLD below 0.3 with
@@ -72,7 +72,12 @@ GSQ with frozen scales reached 0.33285 (gain 0.02061, best
 intermediate point 0.32316 after block 18), passing both pilot
 gates of 0.0015 and 0.005. Only 4 blocks were trained, the result
 is not extrapolated to the full model, and KLD below 0.3 was
-still not reached. At 4B the anchor alone is already below 0.3, which
+still not reached. The full sequential GSQ run over all 28 blocks
+followed on 2026-12-24 (Section 6.7): from the same-session base
+of 0.35346 it reached a best KLD of 0.32450 after block 18, an
+improvement of 0.02896 at 3.9619 total bpw, with fp_act KLD
+0.32062 and a wall time of 531 minutes. That is still 0.02450
+above the 0.3 release gate, so it is not a release. At 4B the anchor alone is already below 0.3, which
 makes perplexity, benchmark, and export confirmation for that size
 the nearest release path. A second branch, SDT for image
 generation models starting from a small open model, was recorded on
@@ -117,6 +122,10 @@ generation models starting from a small open model, was recorded on
   27 followed the same day (Section 6.6): both GSQ arms passed the
   pilot gates against a refit-only control, with no extrapolation
   to the full 28-block model.
+- 2026-12-24: full sequential GSQ over all 28 blocks on
+  Qwen3-1.7B, reported in Section 6.7. Best KLD 0.32450 after
+  block 18, against the same-session base of 0.35346, still above
+  the 0.3 gate and not a release.
 
 Every session judged each arm only against the anchor of the same
 session and the same operating point, with a win gate of 0.002 KLD.
@@ -581,11 +590,54 @@ was not reached; the best intermediate pilot point, 0.32316,
 is still above the gate, and it is a partial-model point, not
 a releasable checkpoint. The anchor drift of 0.00498 is
 unexplained, so pilot gains are judged only against the
-same-session base. A full 28-block limited-scale run is
-prepared and waits on compute quota, which resets on
-2026-12-26.
+same-session base. The full 28-block run that this pilot
+justified is reported next, in Section 6.7.
 
 ![GSQ dual-plane pilot](figures/fig7_gsq_pilot.png)
+
+### 6.7 Full sequential GSQ over 28 blocks (2026-12-24)
+
+The full run applied the limited-scale GSQ arm of Section 6.6
+sequentially to all 28 blocks of Qwen3-1.7B, in block order,
+starting from the same checkpoint, with a best snapshot kept
+on disk and a block rolled back when it worsened canonical
+KLD. Total wall time was 531 minutes. The operating point is
+unchanged: 100 percent T2 coverage, 6-bit asymmetric-clip
+vocabulary, 3.9619 total bpw.
+
+| Point | KLD | Note |
+|---|---:|---|
+| Same-session base | 0.35346 | Checkpoint anchor, drift caveat of Section 6.6 |
+| GSQ pilot, limited scale, 4 blocks | 0.33130 | Section 6.6, partial model |
+| Full sequential GSQ, best snapshot | **0.32450** | After block 18 of 28 |
+| Full sequential GSQ, fp_act | 0.32062 | Same best snapshot |
+| Release gate | 0.30000 | Not reached, gap 0.02450 |
+
+The best snapshot, taken after block 18, measured KLD
+0.32450, an improvement of 0.02896 against the same-session
+base of 0.35346 and of 0.00680 against the 4-block pilot
+final point of 0.33130. Blocks after 18 did not improve on
+that snapshot, which is consistent with the pilot warning
+that later blocks may add less or interact, and it is why
+the best snapshot, not the final block state, is the
+reported checkpoint. The fp_act reading at the same snapshot
+is 0.32062.
+
+The caveats of Section 6.6 carry over unchanged. The anchor
+drift of 0.00498 against the 0.35844 reference point of
+Section 6.5 is still unexplained, so the gain is judged only
+against the same-session base of 0.35346. KLD below 0.3 was
+not reached: 0.32450 is 0.02450 above the gate, and this
+checkpoint is not a release. Perplexity, benchmark, export,
+and matched-format confirmation are still missing
+(Section 10). What the full run does establish is that
+code-level assignment training over the whole model returns
+a real, monotonic-then-saturating gain where scale-only
+training had saturated, and that the remaining distance to
+the gate is now 0.02450 rather than 0.05844 measured against
+the Section 6.5 point.
+
+![Full sequential GSQ](figures/fig8_gsq_full.png)
 
 
 ## 7. Calibration, vocabulary quantizer, and measurement integrity
@@ -700,7 +752,9 @@ comparison exists yet.
 The goal for this phase was KLD below 0.3 without QAT on
 Qwen3-1.7B. It was not reached, and the light and medium QAT sessions of
 Sections 6.4 and 6.5 did not reach it either: the best honest 1.7B
-point is 0.35844, and the levers that remained after 0.38282 each
+point before code-level training is 0.35844, full sequential GSQ
+reached 0.32450 against its same-session base (Section 6.7), and
+the levers that remained after 0.38282 each
 returned less than hoped: large Hessian calibration 0.00655 on the
 anchor, vocabulary quantizer upgrade 0.00031 at 6-bit, error
 compensation in one-shot form negative and in sequential form
@@ -729,7 +783,8 @@ that when the codec is already strong, the compensable fraction
 of propagated error can fall to 6 to 8 percent; the measured gain
 is consistent with that warning. Error compensation is therefore
 a real but small lever at this operating point, not the lever
-that closes the remaining 0.05844 to the gate.
+that closes the remaining distance to the gate, 0.02450 after
+the full GSQ run of Section 6.7.
 
 External context, approximate only. A public GGUF model card for
 Qwen3-1.7B (Xylolabs) reports mean KL divergence against the BF16
@@ -739,7 +794,7 @@ Q2_K 0.535481 at 0.88 GB, IQ3_S 0.247392 at 1.00 GB, Q3_K_M
 differs from ours in reference precision, evaluation text, and
 tooling, so the numbers are not directly comparable and no
 equal-protocol claim is made. Read only as a rough placement, the
-SDT 1.7B point at KLD 0.35844 and about 0.83 GB sits better than Q2_K at
+SDT 1.7B point at KLD 0.32450 and about 0.83 GB sits better than Q2_K at
 smaller size, and weaker than IQ3_S. A protocol-matched comparison
 at equal total size remains missing (Section 10).
 
@@ -749,18 +804,21 @@ Comparable published ternary models at this size rely on heavy
 retraining whose recipe is not public. SDT differs by keeping the
 dual-plane format and the ready-made base model, so a light QAT stage
 only has to teach scales, norms, and a small set of continuous
-parameters to live inside the format, starting from the 0.35844 point
+parameters to live inside the format, starting from the 0.32450 point
 instead of from scratch. The light and medium forms of this stage have now run
 (Sections 6.4 and 6.5) and confirmed the lever without crossing
-0.3 at 1.7B; what remains is code-level training that can change
-ternary assignments, or stronger QAT with more trainable
-parameters, not a repeat of the scale recipe at a larger token
-count, which already failed twice. Published evidence that QAT from a
+0.3 at 1.7B; code-level training that can change ternary assignments has
+now run over the full model (Section 6.7) and returned
+0.02896 against its same-session base; what remains is
+stronger recovery on top of that checkpoint, such as
+distillation or stronger QAT with more trainable parameters,
+not a repeat of the scale recipe at a larger token count,
+which already failed twice. Published evidence that QAT from a
 pretrained checkpoint can be cheap exists for a 1.3B ternary model
 trained with distillation on about 100M tokens, a few GPU-hours on
 one high-end card. The plan is staged with hard gates: freeze and
 assert the corpus and reproduce the anchor before any training spend;
-run code-level assignment training from the best point, early stop
+run recovery training from the full GSQ checkpoint, early stop
 on held-out KLD, with a KLD report after every stage and a hard
 stop if a stage misses its gate. In parallel,
 the 4B point at 0.25406 needs perplexity, benchmark, export, and
@@ -853,8 +911,9 @@ yet and none is claimed.
   different protocol and are placement context only, not a matched
   comparison.
 - Eval slices are reported for the 0.38144 1.7B point and the
-  0.25406 4B point (Section 6.4); slice detail for the current
-  0.35844 point is in the published session JSON. The headline KLD is dominated
+  0.25406 4B point (Section 6.4); slice detail for the 0.35844
+  point is in the published session JSON, and slice detail for
+  the 0.32450 full GSQ point is not yet published. The headline KLD is dominated
   by the long-context slice in both. The schema_break,
   thinking_burnout, and repetition_loop diagnostics the format was
   designed around still need to be measured and reported.
@@ -894,7 +953,10 @@ size, and an FP16 vocabulary tensor was consuming the budget the body
 needed. At the corrected operating point, full dual-ternary coverage
 with a 6-bit vocabulary, held-out-selected scale and norm training
 reaches KLD 0.35844 on Qwen3-1.7B against the FP16 teacher after
-sequential GPTAQ and medium QAT, and the
+sequential GPTAQ and medium QAT, and full sequential GSQ over
+all 28 blocks then reached 0.32450 against its same-session
+base of 0.35346, still above the 0.3 gate and not a release,
+while the
 plain anchor reaches 0.25406 on Qwen3-4B at 3.713 total bpw, the
 first SDT point below 0.3. A broad set of post-training levers was
 tested and closed with published numbers, the calibration corpus was
@@ -902,8 +964,8 @@ frozen with verifiable hashes, and two measurement artifacts,
 streaming-corpus drift and TF32 matmul, were caught, corrected, and
 recorded. KLD below 0.3 on Qwen3-1.7B was the goal for this phase
 and was not reached, with or without light and medium QAT. The
-next steps are the full 28-block GSQ run for 1.7B (pilot in
-Section 6.6, waiting on compute quota), and
+next steps are recovery training on top of the full GSQ
+checkpoint for 1.7B, and
 perplexity, benchmark, export, and
 matched-format measurement for the 4B point before any model
 release. The image-model branch is recorded as future work behind
