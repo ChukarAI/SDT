@@ -5,7 +5,7 @@ surgically add a second ternary plane (T2) only to the most sensitive matrices
 or rows — selected by delta-KLD — staying 100% multiplier-free at ~2.0–2.6
 body bits-per-weight, without quantization-aware training.
 
-**Authors:** Nikan Wystaf, ChukarAI (Chukar Lab)
+**Authors:** Nikan Wystāf, ChukarAI (Chukar Lab)
 
 ## Status
 
@@ -135,7 +135,7 @@ agent-collapse metrics, not only the latter.
 ## License
 
 Licensed under the Apache License, Version 2.0. See
-[`LICENSE`](LICENSE). Copyright 2026 Nikan Wystaf, ChukarAI.
+[`LICENSE`](LICENSE). Copyright 2026 Nikan Wystāf, ChukarAI.
 
 ## Timeline
 

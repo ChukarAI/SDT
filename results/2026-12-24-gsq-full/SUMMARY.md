@@ -29,4 +29,4 @@ f0bf8839cb2dafa65407531dc2e6df4d39a1d2d912a3d34a05c233a431fd099a.
 Best snapshot state file, 3000353513 bytes, sha256
 e0bfcb87f07ad6e59f9b80baa860cdd7ef92b2b575698b7e58056d21abbd8990.
 
-By Nikan Wystaf, ChukarAI.
+By Nikan Wystāf, ChukarAI.

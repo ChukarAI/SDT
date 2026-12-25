@@ -21,4 +21,4 @@ trained, no extrapolation. KLD below 0.3 not reached. Full
 28-block limited-scale run prepared, waiting on compute quota
 reset on 2026-12-26.
 
-By Nikan Wystaf, ChukarAI.
+By Nikan Wystāf, ChukarAI.

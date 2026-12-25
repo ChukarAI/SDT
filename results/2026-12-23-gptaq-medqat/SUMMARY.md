@@ -23,4 +23,4 @@ total bpw, combined 0.20617 total bpw file-size saving with
 transcode at load. Scale-rounding KLD cost not yet measured.
 See entropy_scale_audit.json.
 
-By Nikan Wystaf, ChukarAI.
+By Nikan Wystāf, ChukarAI.

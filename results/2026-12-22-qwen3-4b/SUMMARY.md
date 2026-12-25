@@ -1,6 +1,6 @@
 # Qwen3-4B scaling session, 2026-12-22
 
-By Nikan Wystaf, ChukarAI. Full second-plane coverage, compressed
+By Nikan Wystāf, ChukarAI. Full second-plane coverage, compressed
 vocabulary, same protocol as the 1.7B sessions, win gate 0.002 KLD,
 held-out checkpoint selection where training is involved, TF32 off.
 

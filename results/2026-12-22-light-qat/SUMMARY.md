@@ -1,6 +1,6 @@
 # Light QAT scale and norm sessions, Qwen3-1.7B, 2026-12-22
 
-By Nikan Wystaf, ChukarAI. Each arm judged against its same-session
+By Nikan Wystāf, ChukarAI. Each arm judged against its same-session
 anchor, win gate 0.002 KLD, held-out checkpoint selection, TF32 off.
 
 | Arm | KLD | Anchor | Note |

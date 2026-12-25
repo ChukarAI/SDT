@@ -1,6 +1,6 @@
 # Surgical Dual-Ternary (SDT): Dual Ternary Planes, an Honest Operating Point, and the Measured Floor of Post-Training Recovery on Qwen3-1.7B and Qwen3-4B
 
-Nikan Wystaf, ChukarAI
+Nikan Wystāf, ChukarAI
 
 Draft, 2026-12-21. Updated 2026-12-24. Code and raw results: https://github.com/ChukarAI/SDT
 
