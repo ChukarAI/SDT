@@ -2,7 +2,7 @@
 
 Nikan Wystāf, ChukarAI
 
-Draft, 2026-12-21. Updated 2026-12-25. Code and raw results: https://github.com/ChukarAI/SDT
+Draft, 2026-12-21. Updated 2026-12-26. Code and raw results: https://github.com/ChukarAI/SDT
 
 Status of this draft: complete write-up of results measured so far.
 The release gate for the first public SDT model, KLD below 0.3 with
@@ -94,16 +94,22 @@ point below the 0.3 gate, at 1.16 percent more bytes than the
 dual-only file and still 0.09933 worse than Q3_K_S at near-equal
 size (Section 6.13). Qwen3-4B controls and the Tucy A Chat 4B
 branch are reported in Sections 6.14 and 6.15. Updates through
-2026-12-25 (Sections 6.16 to 6.22): RCO reached 0.28366; SDT
+2026-12-26 (Sections 6.16 to 6.23): RCO reached 0.28366; SDT
 missed every rival size budget; tied9, single-plane, and INT4
 head speed paths closed, with phone decode about half of
 Q3_K_S; a real rANS file of 823,470,195 bytes is smaller than
 Q3_K_S at KLD 0.29283; Qwen3-8B elastic reached 0.20138 against
 Q3_K_S 0.10398 with PPL and MMLU measured; Tucy v3 reached
 1,924,648,716 bytes at wikitext KLD loop2 0.28026; GSQ on
-elastic gained 0.00352 to 0.28931. Honest verdict: size is now
-smaller, intelligence and speed are still behind Q3_K_S, and no
-model is released.
+elastic gained 0.00352 to 0.28931. A ceiling probe on
+2026-12-26 (Section 6.23) then tested larger calibration with
+scale, norm, and INT4 KD, heavier STE QAT, and larger KD from
+the 0.28931 point: the best point was 0.28205 at step 64 of the
+first arm, gain 0.00726, size unchanged, while heavier QAT and
+larger KD did not beat it and were rolled back. Honest verdict:
+size is now smaller, intelligence and speed are still behind
+Q3_K_S, the ceiling of this light conversion path is about
+0.28, and no model is released.
 
 ## 1. Timeline and provenance
 
@@ -926,8 +932,32 @@ Selective GSQ with strict rollback over all 28 blocks on top of
 the elastic configuration accepted only block 17: KLD 0.29283
 to 0.28931, gain 0.00352, size unchanged at 873,007,056 bytes.
 The gap to Q3_K_S is still 0.09581. The gain is small and real;
-it does not close the intelligence gap. Larger KD, heavier QAT,
-and larger calibration remain queued to find the SDT ceiling.
+it does not close the intelligence gap.
+
+### 6.23 Ceiling probe: larger KD, heavier QAT, larger calibration (2026-12-26)
+
+From the GSQ-on-elastic point (anchor reproduced exactly at
+0.28931, size unchanged at 873,007,056 bytes and 4.0591 bpw),
+three arms probed the ceiling of light conversion. Training
+data was wikitext-2 train in 256-token chunks, 8192 chunks in
+total, about 2.1 million tokens seen. Arm A, larger calibration
+with KD on scales, norms, and the INT4 matrices, measured
+0.30498 at step 32, 0.28205 at step 64, 0.30091 at step 96,
+and 0.28670 at step 128; the step-64 point is the best of the
+run, gain 0.00726 from the anchor, and the curve is noisy, so
+continuing past the best point made it worse. Arm B, heavier
+STE QAT on blocks 20 to 27, started at 0.28752, measured
+0.30961, 0.28856, 0.29786, and 0.28722 at steps 32 to 128,
+and 0.28544 after hard snap; it did not beat arm A and was
+rolled back. Arm C, larger KD for 256 steps at a lower learning
+rate, best measured 0.29279 at step 128 and ended at 0.29616;
+it did not beat arm A and was rolled back. Best final point:
+KLD 0.28205, still 0.08855 behind Q3_K_S at 0.19350. Honest
+verdict: scale KD gave a small real gain, heavier QAT and
+larger KD at this budget did not raise the ceiling, and the
+ceiling of this light conversion path is about 0.28. Closing
+the gap to Q3_K_S does not come from these three methods at
+this budget.
 
 ## 7. Calibration, vocabulary quantizer, and measurement integrity
 
