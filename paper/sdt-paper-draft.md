@@ -612,9 +612,9 @@ been measured yet, so the combined saving is not yet a claim of
 equal quality at lower size. Entropy coding of the codes
 themselves changes no weight value.
 
-![Sequential GPTAQ and medium QAT KLD](figures/fig5_gptaq_medqat.png)
+![Historical figure 5: sequential GPTAQ and medium QAT KLD at that stage, gate not reached then, final file later 0.11878 in figure 9](figures/fig5_gptaq_medqat.png)
 
-![Entropy and scale saving](figures/fig6_entropy_saving.png)
+![Historical figure 6: entropy and scale saving in bytes, entropy coding does not change KLD](figures/fig6_entropy_saving.png)
 
 ### 6.6 Dual-plane GSQ pilot on 4 of 28 blocks (2026-12-23)
 
@@ -673,7 +673,7 @@ unexplained, so pilot gains are judged only against the
 same-session base. The full 28-block run that this pilot
 justified is reported next, in Section 6.7.
 
-![GSQ dual-plane pilot](figures/fig7_gsq_pilot.png)
+![Historical figure 7: GSQ dual-plane pilot, gate not reached in pilot, final file later 0.11878](figures/fig7_gsq_pilot.png)
 
 ### 6.7 Full sequential GSQ over 28 blocks (2026-12-24)
 
@@ -717,7 +717,7 @@ training had saturated, and that the remaining distance to
 the gate is now 0.02450 rather than 0.05844 measured against
 the Section 6.5 point.
 
-![Full sequential GSQ](figures/fig8_gsq_full.png)
+![Historical figure 8: full sequential GSQ alone, gate not reached then, elastic and gated KD later reached 0.11878](figures/fig8_gsq_full.png)
 
 
 ### 6.8 Production-format controls at matched total size (2026-12-24)
@@ -940,8 +940,6 @@ and 43,782,605 bytes against Q3_K_S, with exact roundtrip on all
 re-measured in that run. Honest position: size is now smaller
 than Q3_K_S, intelligence is still behind, phone speed unproven.
 
-![Qwen3-1.7B size vs KLD](figures/fig9_qwen17_size_kld.png)
-
 ### 6.20 Qwen3-8B scaling and controls (2026-12-25)
 
 Qwen3-8B anchor vocab4: KLD 0.22249 at 3,640,558,208 bytes
@@ -969,8 +967,6 @@ entries. A third KD round gained 0.000250 and was rolled back.
 Canonical measurement, external reference parity, and phone
 decode speed remain unmeasured. No base model name appears here;
 origin is stated only in the licence notice.
-
-![Qwen3-8B and Tucy KLD](figures/fig10_8b_tucy.png)
 
 ### 6.22 GSQ on elastic (2026-12-25)
 
@@ -1162,6 +1158,8 @@ established and is recorded as an open measurement-integrity
 item; no number from this round is claimed.
 
 
+![Figure 9: Qwen3-1.7B measured file size vs KLD, final 866,497,621 bytes at 0.11878, v3 862,725,635 bytes at 0.17190, entropy-only 841,791,187 bytes at same 0.17190](figures/fig9_qwen17_size_kld.png)
+
 ### 6.25 Qwen3-4B and Qwen3-8B upgrade: elastic at larger sizes (2026-12-27)
 
 The elastic recipe that worked at 1.7B was applied at 4B and
@@ -1231,6 +1229,8 @@ locally with matching SHA256.
 Still unmeasured for Tucy: phone decode speed, MLX reference
 parity, and any Grid claim. No Tucy release is made with this
 draft.
+
+![Figure 10: Qwen3-4B 0.13384, Qwen3-8B 0.15283, Tucy canonical loop2 0.17432 and loop4 0.16797, measured files](figures/fig10_8b_tucy.png)
 
 ### 6.27 Phone speed: 6.4 tokens per second and exact packed resident (2026-12-27)
 
