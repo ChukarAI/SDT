@@ -2,16 +2,17 @@
 
 Nikan Wystāf, ChukarAI
 
-Draft, 2026-12-21. Updated 2026-12-26. Code and raw results: https://github.com/ChukarAI/SDT
+Draft, 2026-12-21. Updated 2026-12-27. Code and raw results: https://github.com/ChukarAI/SDT
 
-Status of this draft: complete write-up of results measured so far.
-The release gate for the first public SDT model, KLD below 0.3 with
-perplexity and benchmark confirmation, has not been reached on
-Qwen3-1.7B. Qwen3-4B crossed KLD 0.3 at the anchor point on
-2026-12-22 (Section 6.4), but perplexity, benchmark, and export
-confirmation are still missing, so no model is released with this
-draft. Missing measurements are listed in
-Section 10 and are not filled in by estimation anywhere in the text.
+Status of this draft: complete write-up of results measured so far,
+updated through 2026-12-27 (Sections 6.24 to 6.27). Qwen3-1.7B,
+Qwen3-4B, and Qwen3-8B SDT files are now below KLD 0.3 measured
+from file, with perplexity measured at all three sizes and MMLU
+measured at 4B and 8B. No model is released with this draft:
+phone speed for the newest files, MMLU at 1.7B, and the Tucy
+phone and MLX parity measurements are still missing. Missing
+measurements are listed in Section 10 and are not filled in by
+estimation anywhere in the text.
 
 ## Abstract
 
@@ -109,7 +110,40 @@ first arm, gain 0.00726, size unchanged, while heavier QAT and
 larger KD did not beat it and were rolled back. Honest verdict:
 size is now smaller, intelligence and speed are still behind
 Q3_K_S, the ceiling of this light conversion path is about
-0.28, and no model is released.
+0.28, and no model is released. Later the same day (Section
+6.24), entropy-coded extras, fresh-data KD accepted through a
+fresh-session gate, and elastic upgrades under strict rollback
+produced a real file of 866,497,621 bytes, 755,179 bytes below
+Q3_K_S, at KLD from file 0.11878 against the recorded Q3_K_S
+0.19350, with perplexity 23.1654 against the teacher at
+21.1796. Caveats: the production controls measured alongside
+are larger than the recorded Q3_K_S reference and were measured
+without activation quantization while the SDT student uses int8
+activation quantization, phone speed and MMLU for this point
+are unmeasured, and a second KD round was rejected for failing
+cross-session reproduction. No model is released with this
+draft.
+
+
+Updates through 2026-12-27 (Sections 6.25 to 6.27): the same
+elastic and KD recipe applied at larger sizes produced a
+Qwen3-4B file of 1,863,284,886 bytes at KLD from file 0.13384,
+perplexity 23.4094, and MMLU 0.5930, and a Qwen3-8B file of
+3,756,496,693 bytes at KLD from file 0.15283, perplexity
+19.1016, and MMLU 0.6579, both below their Q3_K_S byte budgets;
+KD gave no accepted gain at 8B and the 4B KD candidate failed
+fresh-session verification, so the snapshot restore discrepancy
+remains open. The Tucy A Chat 4B branch reached canonical
+held-out KLD loop2 0.17432 and loop4 0.16797 with a real rANS
+export of 1,999,511,290 bytes, below the 2,000,000,000 byte
+ceiling, with identity leakage zero and collapse passed; Tucy
+phone decode speed and MLX parity are still unmeasured. On the
+phone, the earlier Qwen3-1.7B SDT file at checkpoint KLD
+0.28205 decoded at 6.4 tokens per second with two threads on
+the big cores, up from 3.7, against Q3_K_S at 8.2 on the same
+phone; an exact packed resident layout that changes no weight
+is built, and its phone number is not yet measured. No model
+is released with this draft.
 
 ## 1. Timeline and provenance
 
@@ -958,6 +992,186 @@ larger KD at this budget did not raise the ceiling, and the
 ceiling of this light conversion path is about 0.28. Closing
 the gap to Q3_K_S does not come from these three methods at
 this budget.
+
+### 6.24 Entropy-coded extras, KD, and elastic slack: below Q3_K_S size and KLD (2026-12-26)
+
+Three steps closed the gap that Section 6.23 left open. First,
+the fp16 and fp32 extras (scales, alphas, row biases, norms,
+vocabulary lo and scale) were entropy coded with rANS over byte
+planes and the all-zero dead masks were omitted. The entropy-only
+v4 file measured 841,791,187 bytes, 25,461,613 bytes below the
+recorded Q3_K_S file at 867,252,800 bytes, at KLD 0.17190 from
+file, exactly matching the v3 file it was derived from. A 4-bit
+residual on the vocabulary lo and scale components was the best
+single residual variant at 0.16231 and 844,222,541 bytes; alpha
+and INT4 residuals and the all-residual combination were worse
+and were not kept. One integrity note is recorded honestly: the
+fp32 snapshot measured 0.17013 in this session against 0.16033
+recorded earlier, the cause was not established, and the
+from-file v4a KLD matched v3 exactly, so the file path is exact
+even though the snapshot number drifted.
+
+Second, KD on fresh wikitext-103 train data (626,910 tokens,
+2,448 chunks of 256 tokens, disjoint arm offsets with no wrap)
+trained scales, alphas, row biases, and norms. The best arm
+(learning rate 2e-6, step 32) measured 0.16395 in session and
+0.16464 in a fresh session, drift 0.00069, a gain of 0.00529
+against the fresh-session base of 0.16993, above the 0.002 gate,
+and was accepted.
+
+Third, the byte slack was spent on elastic upgrades from
+dual-ternary to INT4 under strict rollback with the same 0.002
+gate. Accepted upgrades covered layers 4, 3, 8, 1, 13, 14, and
+15, attention q and o at layer 17, and attention k and v at
+layers 13 down to 10. The final stack is 121 INT4 and 75
+dual-ternary matrices with the vocabulary residual only. The
+final v4 rANS file is 866,497,621 bytes, 755,179 bytes below
+Q3_K_S, SHA256
+9facc7080294610a4d9cb7c6bc374dc2c3c7f3162b3c370709cefa0c3139ca8b,
+with KLD from file 0.11878 against the recorded Q3_K_S KLD of
+0.19350 at 867,252,800 bytes. Slice KLDs are json_tool 0.17697,
+general 0.23299, and long_ctx 0.06812. Perplexity from file is
+23.1654 against the teacher at 21.1796 on wikitext-2, 128 chunks
+of 512 tokens. Residual combinations on the final stack were all
+worse or over budget (alpha plus vocab 0.12503 at 869,479,848
+bytes, INT4 plus vocab 0.12043 at 874,526,114 bytes, alpha plus
+INT4 0.12074 at 875,077,022 bytes, all residuals 0.12284), so
+the vocabulary residual alone was kept.
+
+Production-format controls were measured with dequantized
+weights in an fp16 model and no activation quantization, on the
+same slices: IQ3_XXS 888,064,416 bytes at KLD 0.22961, IQ3_S
+1,000,956,672 bytes at 0.18877, Q3_K_M 1,073,242,528 bytes at
+0.14774, and a second Q3_K_S file at 1,000,956,320 bytes at
+0.20592. Two caveats apply to every comparison in this section.
+The control files are larger than the recorded 867,252,800-byte
+Q3_K_S reference, and the SDT student uses int8 per-token
+activation quantization while the controls were measured without
+activation quantization, so this is not an identical-runtime
+comparison. The recorded Q3_K_S point itself (0.19350 at
+867,252,800 bytes) is from the earlier matched measurement.
+
+A phone GGUF in the nibble9 layout was exported at
+1,041,166,048 bytes, SHA256
+23f267dd8a24ea41dcc5c6495c67c7e103939b7da94a1a39cb0e81c461630b9b,
+with 75 dual, 121 INT4, and 113 norm tensors, 310 tensors in
+total. Row bias remains fp16 in the GGUF because the SDT format
+fixes its size at O times 2 bytes and fp32 breaks the engine.
+Phone speed for this file is unmeasured and no speed claim is
+made. MMLU for this point is also unmeasured.
+
+A second KD round on the final elastic stack was then run on
+disjoint wikitext-103 train texts (1,274,668 tokens, 4,979
+chunks of 256 tokens, four arms of 48 steps). The snapshot base
+measured 0.12119 in session. The best in-session candidate
+(learning rate 1e-6, step 32) recorded 0.11102, but it did not
+reproduce in a fresh session: the values path measured 0.12352,
+the raw-parameter path measured 0.11776, and an exported file
+measured 0.11800 at 866,758,624 bytes with perplexity 23.0146.
+The from-file gain against the accepted final file is 0.00078,
+below the 0.002 gate, and the recorded in-session number is not
+cross-session reproducible, so the candidate was rejected and
+the 0.11878 file above remains the accepted point. The cause
+of the in-session versus fresh-session discrepancy is not
+established and is recorded as an open measurement-integrity
+item; no number from this round is claimed.
+
+
+### 6.25 Qwen3-4B and Qwen3-8B upgrade: elastic at larger sizes (2026-12-27)
+
+The elastic recipe that worked at 1.7B was applied at 4B and
+8B under the same rules: sensitivity-ranked upgrades from
+dual-ternary to GPTQ INT4 in batches, strict rollback, exact
+byte accounting against the Q3_K_S budget, and final numbers
+measured from the exported file rather than in session.
+
+Qwen3-4B: the selected file is 1,863,284,886 bytes, 23,712,906
+bytes below the Q3_K_S budget, with 152 dual-ternary and 100
+INT4 matrices. KLD from file is 0.13384, perplexity 23.4094,
+and MMLU 0.5930. In session the elastic stack had reached
+0.12980; a KD candidate that looked better in session failed
+fresh-session verification and was rejected, so the from-file
+number above is the accepted point.
+
+Qwen3-8B: the selected file is 3,756,496,693 bytes, 13,115,403
+bytes below the Q3_K_S budget, with 198 dual-ternary and 54
+INT4 matrices. KLD from file is 0.15283, perplexity 19.1016,
+and MMLU 0.6579. KD at 8B gave no accepted gain: every KD arm
+measured worse than its 0.13980 in-session base and none was
+kept. The in-session versus from-file gap at both sizes is the
+same snapshot restore discrepancy recorded in Section 6.24;
+its cause is not established, and from-file numbers are the
+only ones claimed here.
+
+Honest reading: at 4B and 8B the SDT files are smaller than
+Q3_K_S and below the 0.3 gate by a wide margin, with
+perplexity and MMLU now measured. A same-session Q3_K_S
+control at these exact files has not been rerun in this round,
+so no claim of beating Q3_K_S quality at 4B or 8B is made.
+
+### 6.26 Tucy A Chat 4B: elastic slack, identity repair, canonical 0.17432 (2026-12-26 to 2026-12-27)
+
+The Tucy branch continued from the v3 point of Section 6.21.
+Elastic upgrades spent the rANS slack under a hard
+2,000,000,000 byte ceiling in measured batches with rollback;
+rest tensors were quantized (loop conditioning, seam state,
+and GDP small tensors to INT8, GDP ab projection to INT4,
+norms kept in bf16). A collapse failure at longer generation
+(distinct-2 0.8884, repeated rate 0.2899, think leak in 11 of
+32 prompts) was repaired by generation configuration: strong
+identity system prompt, greedy decoding, repetition penalty
+1.05, loop2. Creator identity leakage found in testing, where
+two of sixteen identity answers named the base model maker,
+was repaired with mild identity KD and a compensation round
+gated on both WikiText and held-out chat degradation at most
+0.002 in loop2 and loop4; the accepted round kept identity
+leakage at zero with held-out degradation 0.00138 in loop2 and
+0.00146 in loop4. A measured swap step, seven INT4 upgrades
+against one downgrade chosen by direct per-matrix measurement,
+gave the largest single gain of the round.
+
+Final Tucy point, measured from the exported file: rANS export
+1,999,511,290 bytes, 488,710 bytes below the ceiling, loader
+verified on all 187 main entries and 587 rest entries by hash.
+Canonical held-out KLD is loop1 0.18697, loop2 0.17432, and
+loop4 0.16797 on 3,608 scoring positions; canonical large on
+11,053 tokens is loop2 0.17479 and loop4 0.16846. Collapse
+from file passed: distinct-2 0.9779, repeated rate 0.1510,
+think leak zero of 32. Identity from file: leakage zero in 16
+prompts, the model names itself Tucy version A from ChukarAI,
+and non-English prompts start in English, matching the
+English-only first version. The complete file is preserved
+locally with matching SHA256.
+
+Still unmeasured for Tucy: phone decode speed, MLX reference
+parity, and any Grid claim. No Tucy release is made with this
+draft.
+
+### 6.27 Phone speed: 6.4 tokens per second and exact packed resident (2026-12-27)
+
+Phone decode for Qwen3-1.7B SDT was measured inside the phone
+app on a Nothing Phone 2a, two threads pinned to the big
+cores, with the earlier elastic file at checkpoint KLD
+0.28205 (188 dual-ternary matrices, 8 INT4 matrices, vocab
+asym6 in an INT8 container, no RCO). Decode reached 6.4
+tokens per second with prefill 12 tokens per second, up from
+3.7 and then 5.2 in earlier builds, against Q3_K_S at 8.2
+tokens per second on the same phone. The kernel is no longer
+the main bottleneck: resident traffic is 1,064,710,144 bytes
+per token, about 6.8 GB/s effective, close to the Q3_K_S
+bandwidth point.
+
+The next step changes no weight and therefore costs no KLD:
+exact packed resident layout, dual-ternary body at 56 bytes
+per group of 128 weights including scales, and the vocab
+asym6 head packed at 102 bytes per block, with roundtrip
+verified on all nine dual states and all 64 vocab levels.
+Estimated resident traffic falls to about 873,959,424 bytes
+per token. That estimate is arithmetic, not a phone
+measurement; the packed file phone number is not yet measured
+and no speed claim is made for it. Reaching about 14 tokens
+per second at batch one needs a further resident reduction or
+a different head path, and that remains open.
 
 ## 7. Calibration, vocabulary quantizer, and measurement integrity
 
