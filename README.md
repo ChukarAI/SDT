@@ -14,7 +14,7 @@ Updated 2026-12-27. Measured from real exported files:
 
 | Model | File bytes | KLD from file | Notes |
 |---|---:|---:|---|
-| Qwen3-1.7B SDT final | 866,497,621 | **0.11878** | 755,179 bytes below Q3_K_S (867,252,800 bytes, recorded KLD 0.19350); perplexity 23.1654 vs teacher 21.1796; MMLU for this file unmeasured |
+| Qwen3-1.7B SDT final | 866,497,621 | **0.11878** | 755,179 bytes below Q3_K_S (867,252,800 bytes, recorded KLD 0.19350); perplexity 23.1654 vs teacher 21.1796; MMLU for this final file unmeasured (earlier v3 file: 0.4280) |
 | Qwen3-4B SDT | 1,863,284,886 | **0.13384** | Below Q3_K_S byte budget; perplexity 23.4094; MMLU 0.5930 |
 | Qwen3-8B SDT | 3,756,496,693 | **0.15283** | Below Q3_K_S byte budget; perplexity 19.1016; MMLU 0.6579 |
 | Tucy A Chat 4B | 1,999,511,290 | **0.17432 loop2, 0.16797 loop4** | Canonical held-out; identity leakage zero; collapse passed; phone and MLX parity unmeasured |
