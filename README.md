@@ -16,7 +16,7 @@ Updated 2026-12-27. Measured from real exported files:
 |---|---:|---:|---|
 | Qwen3-1.7B SDT final | 866,497,621 | **0.11878** | 755,179 bytes below Q3_K_S (867,252,800 bytes, recorded KLD 0.19350); perplexity 23.1654 vs teacher 21.1796; MMLU for this final file unmeasured (earlier v3 file: 0.4280) |
 | Qwen3-4B SDT | 1,863,284,886 | **0.13384** | Below Q3_K_S byte budget; perplexity 23.4094; MMLU 0.5930 |
-| Qwen3-8B SDT | 3,756,496,693 | **0.15283** | Below Q3_K_S byte budget; perplexity 19.1016; MMLU 0.6579 |
+| Qwen3-8B SDT | 3,756,496,693 | **0.15283** | Below Q3_K_S byte budget; perplexity 19.1016; MMLU 0.6579 (750/1140). Recorded Q3_K_S control 2026-12-25, not same-session: KLD 0.10398, perplexity 12.0028, MMLU 0.7123, so 8B is still behind that rival |
 | Tucy A Chat 4B | 1,999,511,290 | **0.17432 loop2, 0.16797 loop4** | Canonical held-out; identity leakage zero; collapse passed; phone and MLX parity unmeasured |
 
 - KLD below 0.3 is reached at 1.7B, 4B, and 8B. Dual-ternary
@@ -40,7 +40,7 @@ Updated 2026-12-27. Measured from real exported files:
 
 ![Qwen3-1.7B size vs KLD](paper/figures/fig9_qwen17_size_kld.png)
 
-![Qwen3-8B and Tucy KLD](paper/figures/fig10_8b_tucy.png)
+![Qwen3-4B and Qwen3-8B SDT files, Qwen3-8B Q3_K_S recorded control 0.10398 not same-session, and Tucy canonical KLD](paper/figures/fig10_8b_tucy.png)
 
 ## The idea in one paragraph
 
