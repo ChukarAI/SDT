@@ -223,7 +223,7 @@ save(fig, "fig9_qwen17_size_kld")
 
 # 10. Larger models and Tucy, measured files only (2026-12-27)
 labels10 = ["Qwen3-4B\nSDT file\n1,863,284,886 B", "Qwen3-8B\nSDT file\n3,756,496,693 B",
-            "Qwen3-8B\nQ3_K_S control\n3,769,612,096 B", "Tucy A Chat 4B\ncanonical loop2\n1,999,511,290 B",
+            "Qwen3-8B\nQ3_K_S recorded\n2026-12-25, not\nsame-session\n3,769,612,096 B", "Tucy A Chat 4B\ncanonical loop2\n1,999,511,290 B",
             "Tucy A Chat 4B\ncanonical loop4\n1,999,511,290 B"]
 vals10 = [0.13384, 0.15283, 0.10398, 0.17432, 0.16797]
 colors10 = [BLUE, BLUE, GREY, "#ff7f0e", "#ff7f0e"]
@@ -234,7 +234,7 @@ ax.text(4.45, 0.305, "gate 0.30", color=BAD, fontsize=9, ha="right")
 for b, v in zip(bars, vals10):
     ax.text(b.get_x()+b.get_width()/2, v+0.006, f"{v:.5f}", ha="center", fontsize=10, fontweight="bold", color=INK)
 ax.set_ylabel("KLD (lower is better)")
-ax.set_title("Qwen3-4B, Qwen3-8B and Tucy A Chat 4B: measured KLD (2026-12-27)")
+ax.set_title("Qwen3-4B, Qwen3-8B and Tucy: measured KLD, 8B control recorded 2026-12-25")
 ax.set_ylim(0, 0.34)
 plt.setp(ax.get_xticklabels(), fontsize=8.5)
 save(fig, "fig10_8b_tucy")
