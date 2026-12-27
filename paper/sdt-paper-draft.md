@@ -9,8 +9,10 @@ updated through 2026-12-27 (Sections 6.24 to 6.27). Qwen3-1.7B,
 Qwen3-4B, and Qwen3-8B SDT files are now below KLD 0.3 measured
 from file, with perplexity measured at all three sizes and MMLU
 measured at 4B and 8B. No model is released with this draft:
-phone speed for the newest files, MMLU at 1.7B, and the Tucy
-phone and MLX parity measurements are still missing. Missing
+phone speed for the newest files, MMLU for the final Qwen3-1.7B
+file at KLD 0.11878 (the earlier v3 file measured MMLU 0.4280,
+Section 6.24), and the Tucy phone and MLX parity measurements
+are still missing. Missing
 measurements are listed in Section 10 and are not filled in by
 estimation anywhere in the text.
 
@@ -134,8 +136,9 @@ cross-session reproduction. No model is released with this
 draft.
 
 
-Updates through 2026-12-27 (Sections 6.25 to 6.27): the same
-elastic and KD recipe applied at larger sizes produced a
+Updates through 2026-12-27 (Sections 6.24 to 6.27): Section
+6.24 reports the final Qwen3-1.7B file above; the same elastic
+and KD recipe then applied at larger sizes produced a
 Qwen3-4B file of 1,863,284,886 bytes at KLD from file 0.13384,
 perplexity 23.4094, and MMLU 0.5930, and a Qwen3-8B file of
 3,756,496,693 bytes at KLD from file 0.15283, perplexity
