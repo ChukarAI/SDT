@@ -111,9 +111,18 @@ larger KD did not beat it and were rolled back. Honest verdict:
 size is now smaller, intelligence and speed are still behind
 Q3_K_S, the ceiling of this light conversion path is about
 0.28, and no model is released. Later the same day (Section
-6.24), entropy-coded extras, fresh-data KD accepted through a
-fresh-session gate, and elastic upgrades under strict rollback
-produced a real file of 866,497,621 bytes, 755,179 bytes below
+6.24), the jump from 0.28205 was not entropy coding, which
+changes bytes and not weights or KLD. It came from spending
+the real rANS byte slack on elastic INT4 upgrades: 8 INT4
+matrices at the ceiling point became 28, then 38, and after
+the post-KD snapshot proved non-reproducible across sessions
+(reproducible base 0.22945, not the in-session 0.21378),
+further gated elastic batches reached 76 INT4 and 120 dual
+matrices at snapshot KLD 0.16033 and KLD from file 0.17190
+in the v3 file of 862,725,635 bytes. Only then did
+entropy-coded extras, fresh-data KD accepted through a
+fresh-session gate, and more elastic upgrades under strict
+rollback produce a real file of 866,497,621 bytes, 755,179 bytes below
 Q3_K_S, at KLD from file 0.11878 against the recorded Q3_K_S
 0.19350, with perplexity 23.1654 against the teacher at
 21.1796. Caveats: the production controls measured alongside
@@ -993,15 +1002,88 @@ ceiling of this light conversion path is about 0.28. Closing
 the gap to Q3_K_S does not come from these three methods at
 this budget.
 
-### 6.24 Entropy-coded extras, KD, and elastic slack: below Q3_K_S size and KLD (2026-12-26)
+### 6.24 From 0.28205 to the v3 file at 0.17190, then entropy-coded extras, KD, and elastic slack (2026-12-26)
 
-Three steps closed the gap that Section 6.23 left open. First,
+The lineage matters here, because the first number in this
+section, KLD 0.17190 from file, does not come from entropy
+coding. Entropy coding is lossless: it changes byte count,
+not weights, and therefore not KLD. The quality jump from
+the Section 6.23 ceiling point came from elastic upgrades
+paid for with real rANS byte slack, plus KD arms whose
+in-session gains partly failed to reproduce. The measured
+chain is as follows.
+
+The ceiling point of Section 6.23 was KLD 0.28205 at
+873,007,056 packed bytes, with 188 dual-ternary matrices and
+only 8 elastic INT4 matrices, after GSQ accepted block 17
+(0.29283 to 0.28931) and arm A KD on scales, norms, and the
+INT4 matrices reached its step-64 best. In the first upgrade
+round the small snapshot alone measured 0.28872, not
+0.28205, so work continued from the measured anchor. Five
+gated elastic batches added 20 INT4 matrices, 28 in total,
+and KLD reached 0.25002 at an estimated rANS size of
+860,464,275 bytes. KD arm D (learning rate 1e-5) best
+measured 0.23962 at step 16 and KD arm E (5e-6) best
+measured 0.22929 at step 16, both in session. In the second
+round, elastic attention batches at layers 25 and 24 and at
+layers 23 and 22 were accepted, 36 INT4 in total, KLD
+0.22704, and fine KD arms F, G, and H reached 0.21869.
+Elastic layer 21 and KD arm M then recorded 0.21378 in
+session at 38 INT4 matrices and an estimated rANS size of
+866,629,955 bytes.
+
+That 0.21378 was not the reproducible base. Snapshot restore
+between sessions was not exact: 0.22929 restored as 0.23747,
+0.21869 as 0.24633, and 0.21378 as 0.22945, a drift of
+0.01567 on the last point. Diagnosis found post-elastic
+snapshots reproduced exactly across sessions while post-KD
+snapshots measured better in their own session than after
+restore; the exact cause was not established. The honest
+reproducible base for the next round was therefore 0.22945.
+
+The decisive step was measuring the real file instead of
+trusting the estimate. The first real rANS file was
+843,239,243 bytes, 24,013,557 bytes below Q3_K_S, so the
+earlier estimate had been conservative and real slack was
+available. That slack was spent on further elastic upgrades
+under a strict 0.002 gain gate: attention o at layer 20 to
+0.22336, MLP layer 17 to 0.20963, MLP gate and up at layer
+18 to 0.20621, attention layer 19 to 0.19942, attention
+layer 18 to 0.19481, attention k and v at layers 25 to 22
+to 0.19144, MLP and attention at layer 12 to 0.18414, at
+layer 11 to 0.17343, at layer 10 to 0.17000, and at layer 6
+to 0.16033. The stack reached 76 INT4 and 120 dual-ternary
+matrices. Fresh-data KD in this round gave little or
+negative gain and was not kept. The 0.16033 is the fp32
+snapshot number.
+
+Exporting that stack as the v3 rANS file cost quality in
+rounding, not in entropy coding. With norms and row biases
+kept in fp32, the v3 file measured 862,725,635 bytes,
+4,527,165 bytes below Q3_K_S, roundtrip exact on all 197
+entries, at KLD from file 0.17190. The 0.01157 gap from the
+0.16033 snapshot is fp16 rounding of alphas, INT4 scales,
+and the vocabulary tensor. Diagnosis measured each part
+alone from 0.16033: norms to 0.17515, row biases to
+0.17228, alphas to 0.16503, INT4 scales to 0.16445, and
+vocabulary to 0.16438, which is why norms and row biases
+were kept fp32 and the file improved from 0.17794 to
+0.17190. Perplexity from the v3 file was 23.2328 against
+the teacher at 21.1796, and MMLU from file was 0.4280
+against the teacher at 0.5790 on 1,000 questions. So the
+0.28205 to 0.17190 jump is explained by 8 to 76 INT4
+matrices bought with measured rANS slack, gated batch by
+batch, minus fp16 export rounding. No part of that KLD
+change is attributed to entropy coding.
+
+Three further steps then closed the remaining gap. First,
 the fp16 and fp32 extras (scales, alphas, row biases, norms,
 vocabulary lo and scale) were entropy coded with rANS over byte
 planes and the all-zero dead masks were omitted. The entropy-only
 v4 file measured 841,791,187 bytes, 25,461,613 bytes below the
 recorded Q3_K_S file at 867,252,800 bytes, at KLD 0.17190 from
-file, exactly matching the v3 file it was derived from. A 4-bit
+file, exactly matching the v3 file it was derived from, as
+lossless coding must. A 4-bit
 residual on the vocabulary lo and scale components was the best
 single residual variant at 0.16231 and 844,222,541 bytes; alpha
 and INT4 residuals and the all-residual combination were worse
