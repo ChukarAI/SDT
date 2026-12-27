@@ -142,8 +142,12 @@ and KD recipe then applied at larger sizes produced a
 Qwen3-4B file of 1,863,284,886 bytes at KLD from file 0.13384,
 perplexity 23.4094, and MMLU 0.5930, and a Qwen3-8B file of
 3,756,496,693 bytes at KLD from file 0.15283, perplexity
-19.1016, and MMLU 0.6579, both below their Q3_K_S byte budgets;
-KD gave no accepted gain at 8B and the 4B KD candidate failed
+19.1016, and MMLU 0.6579, both below their Q3_K_S byte budgets.
+At 8B the recorded Q3_K_S control from 2026-12-25, not rerun
+same-session beside the final file, measured KLD 0.10398, PPL
+12.0028, and MMLU 0.7123, so the final 8B file is still behind
+that recorded rival on all three metrics; KD gave no accepted
+gain at 8B and the 4B KD candidate failed
 fresh-session verification, so the snapshot restore discrepancy
 remains open. The Tucy A Chat 4B branch reached canonical
 held-out KLD loop2 0.17432 and loop4 0.16797 with a real rANS
@@ -946,10 +950,15 @@ Qwen3-8B anchor vocab4: KLD 0.22249 at 3,640,558,208 bytes
 (3.555782 bpw). Elastic allocation (12 MLP matrices INT4)
 reached 0.20565 at 3,700,743,184 bytes (3.6146 bpw); exact
 student output KLD 0.20138. RCO did not reach its gain gate.
-Controls: Q3_K_S 3,769,612,096 bytes, KLD 0.10398, PPL 12.0028,
-MMLU 0.7123; Q3_K_M KLD 0.05408, PPL 11.6284, MMLU 0.7263.
-Teacher PPL 11.0555, MMLU 0.7439 (1140 questions); SDT PPL
-20.5214, MMLU 0.6272. A real export of 3,700,947,475 bytes
+Controls measured 2026-12-25: Q3_K_S 3,769,612,096 bytes, KLD
+0.10398, PPL 12.0028, MMLU 0.7123 (812 of 1140); Q3_K_M
+4,124,161,856 bytes, KLD 0.05408, PPL 11.6284, MMLU 0.7263.
+Teacher PPL 11.0555, MMLU 0.7439 (848 of 1140 questions);
+SDT PPL 20.5214, MMLU 0.6272 (715 of 1140). PPL here is
+WikiText-2 raw test, 64 chunks of 1,024 tokens, 65,472 scored
+tokens. MMLU here is not the full official set: the first 20
+questions of each of 57 subjects, 1,140 questions, zero-shot,
+letter chosen by highest logit. A real export of 3,700,947,475 bytes
 roundtripped exactly. SDT is smaller and below 0.3, but KLD is
 about double Q3_K_S. Qwen3-4B Q4_K_S control measured 0.03715.
 
@@ -1179,7 +1188,14 @@ number above is the accepted point.
 Qwen3-8B: the selected file is 3,756,496,693 bytes, 13,115,403
 bytes below the Q3_K_S budget, with 198 dual-ternary and 54
 INT4 matrices. KLD from file is 0.15283, perplexity 19.1016,
-and MMLU 0.6579. KD at 8B gave no accepted gain: every KD arm
+and MMLU 0.6579 (750 of 1140), all measured after decoding
+the exported file, with int8 activation quantization. The PPL
+protocol is WikiText-2 raw test, first 64 non-overlapping
+1,024-token chunks of non-empty texts joined by newline,
+add_special_tokens off, 65,472 scored tokens. The MMLU
+protocol is the same 1,140-question subset as Section 6.20,
+zero-shot letter by highest logit. KLD slices total 1,647
+tokens: general 275, json_tool 350, long_ctx 1,022. KD at 8B gave no accepted gain: every KD arm
 measured worse than its 0.13980 in-session base and none was
 kept. The in-session versus from-file gap at both sizes is the
 same snapshot restore discrepancy recorded in Section 6.24;
@@ -1191,6 +1207,15 @@ Q3_K_S and below the 0.3 gate by a wide margin, with
 perplexity and MMLU now measured. A same-session Q3_K_S
 control at these exact files has not been rerun in this round,
 so no claim of beating Q3_K_S quality at 4B or 8B is made.
+At 8B the recorded 2026-12-25 Q3_K_S control (Section 6.20)
+measured KLD 0.10398, PPL 12.0028, and MMLU 0.7123, ahead of
+the final file on all three metrics, so on the recorded
+numbers the 8B file is still behind its rival. That control
+was not same-session and its PPL joining and tokenization
+differed slightly from the final-file protocol above, and it
+ran through llama.cpp while the SDT student ran with int8
+activation quantization, so the gap is recorded, not a
+same-session verdict.
 
 ### 6.26 Tucy A Chat 4B: elastic slack, identity repair, canonical 0.17432 (2026-12-26 to 2026-12-27)
 
@@ -1230,7 +1255,7 @@ Still unmeasured for Tucy: phone decode speed, MLX reference
 parity, and any Grid claim. No Tucy release is made with this
 draft.
 
-![Figure 10: Qwen3-4B 0.13384, Qwen3-8B 0.15283, Tucy canonical loop2 0.17432 and loop4 0.16797, measured files](figures/fig10_8b_tucy.png)
+![Figure 10: Qwen3-4B SDT file 0.13384, Qwen3-8B SDT file 0.15283, Qwen3-8B Q3_K_S recorded control 0.10398 from 2026-12-25 not same-session, Tucy canonical loop2 0.17432 and loop4 0.16797, measured files](figures/fig10_8b_tucy.png)
 
 ### 6.27 Phone speed: 6.4 tokens per second and exact packed resident (2026-12-27)
 
@@ -1390,7 +1415,10 @@ The same recipe at larger sizes produced measured files below
 the gate and below their Q3_K_S byte budgets: Qwen3-4B at
 1,863,284,886 bytes, KLD from file 0.13384, perplexity 23.4094,
 MMLU 0.5930; Qwen3-8B at 3,756,496,693 bytes, KLD from file
-0.15283, perplexity 19.1016, MMLU 0.6579 (Section 6.25). The
+0.15283, perplexity 19.1016, MMLU 0.6579 (Section 6.25),
+still behind the recorded Q3_K_S control at KLD 0.10398,
+PPL 12.0028, and MMLU 0.7123, which was not rerun
+same-session beside the final file. The
 Tucy A Chat 4B branch reached canonical held-out KLD loop2
 0.17432 and loop4 0.16797 with a real export of 1,999,511,290
 bytes (Section 6.26). Two honest limits remain. First, the
@@ -1523,7 +1551,9 @@ yet and none is claimed.
   final files. At 4B and 8B, perplexity and MMLU are measured
   (Section 6.25), but same-session Q3_K_S controls beside
   those exact files were not rerun, so no equal-size quality
-  win is claimed at 4B or 8B.
+  win is claimed at 4B or 8B. At 8B the recorded control
+  (KLD 0.10398, PPL 12.0028, MMLU 0.7123) is ahead of the
+  final file on all three metrics.
 - The 1.7B control comparison has caveats. The production
   controls measured alongside Section 6.24 are larger than the
   recorded 867,252,800-byte Q3_K_S reference and were measured
@@ -1582,7 +1612,8 @@ with perplexity 23.1654 against the teacher at 21.1796
 (Section 6.24). The same recipe produced Qwen3-4B at KLD from
 file 0.13384 and Qwen3-8B at 0.15283, both below their
 Q3_K_S byte budgets with perplexity and MMLU measured
-(Section 6.25), and the Tucy A Chat 4B branch reached
+(Section 6.25), with the 8B file still behind its recorded
+Q3_K_S control on KLD, perplexity, and MMLU, and the Tucy A Chat 4B branch reached
 canonical loop2 0.17432 and loop4 0.16797 in a
 1,999,511,290-byte export (Section 6.26). Entropy coding
 contributed bytes only and is never credited with quality.
