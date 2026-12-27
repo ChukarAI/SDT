@@ -1,4 +1,4 @@
-# Surgical Dual-Ternary (SDT): Dual Ternary Planes, an Honest Operating Point, and the Measured Floor of Post-Training Recovery on Qwen3-1.7B and Qwen3-4B
+# Surgical Dual-Ternary (SDT): Dual Ternary Planes, Elastic INT4 Upgrades, and Measured Files on Qwen3-1.7B, Qwen3-4B, Qwen3-8B, and Tucy A Chat 4B
 
 Nikan Wystāf, ChukarAI
 
@@ -55,12 +55,12 @@ numbers: bias correction, CAT-Q style modulation, rotation
 preprocessing, Dynamic KL, straight-through block training, AYOT
 calibration, drift-only Hessian compensation, one-shot GPTAQ,
 one-shot Qronos adaptation, and RoleQ scale placement transferred
-without the rest of its pipeline. The goal set for this phase, KLD
-below 0.3 on Qwen3-1.7B, was not reached, with or without the light
-and medium QAT sessions reported here. Sequential error compensation
-and medium QAT have now run and closed part of the gap; the remaining
-0.05844 is the part stronger code-level training or larger compute is
-expected to address, and that expectation is not yet a measurement.
+without the rest of its pipeline. At that stage the goal set for this phase, KLD
+below 0.3 on Qwen3-1.7B, had not been reached, with or without the
+light and medium QAT sessions reported here. Sequential error
+compensation and medium QAT had closed part of the gap; the
+remaining 0.05844 was later closed by elastic INT4 allocation and
+KD, as Sections 6.13 and 6.24 report.
 A code and scale audit on the same checkpoint measured a file-size
 saving of 0.20617 total bpw from entropy coding of the ternary codes
 plus 8-bit logarithmic scales, with transcode-on-load and unmeasured
@@ -78,9 +78,9 @@ followed on 2026-12-24 (Section 6.7): from the same-session base
 of 0.35346 it reached a best KLD of 0.32450 after block 18, an
 improvement of 0.02896 at 3.9619 accounted payload bpw (4.0126 total-file bpw, 862,998,080 bytes), with fp_act KLD
 0.32062 and a wall time of 531 minutes. That is still 0.02450
-above the 0.3 release gate, so it is not a release. Production-format controls under the canonical slices then measured Q3_K_S at KLD 0.19350 and 867,252,800 bytes, near-equal in size to the 862,998,080-byte SDT file, so SDT is 0.13100 KLD worse at near-equal total size; Q4_K_S measured 0.03991 at a larger size. A light KD recovery pilot from the GSQ checkpoint gained only 0.00104 against a same-session rebuild anchor of 0.33318, with unexplained anchor drift of 0.00868 from the published 0.32450 point, and is recorded as no signal at that budget (Sections 6.8 and 6.9). At 4B the anchor alone is already below 0.3, which
-makes perplexity, benchmark, and export confirmation for that size
-the nearest release path. A second branch, SDT for image
+above the 0.3 release gate, so it is not a release. Production-format controls under the canonical slices then measured Q3_K_S at KLD 0.19350 and 867,252,800 bytes, near-equal in size to the 862,998,080-byte SDT file, so at that stage SDT was 0.13100 KLD worse at near-equal total size; Q4_K_S measured 0.03991 at a larger size. That comparison was later superseded by the elastic files of Sections 6.13 and 6.24. A light KD recovery pilot from the GSQ checkpoint gained only 0.00104 against a same-session rebuild anchor of 0.33318, with unexplained anchor drift of 0.00868 from the published 0.32450 point, and is recorded as no signal at that budget (Sections 6.8 and 6.9). At 4B the anchor alone was already below 0.3; perplexity,
+benchmark, and export confirmation for that size were later
+measured (Section 6.25). A second branch, SDT for image
 generation models starting from a small open model, was recorded on
 2026-12-21 as future work.
 
@@ -1364,77 +1364,74 @@ comparison exists yet.
 
 ### 9.1 The measured floor and the below-0.3 question
 
-The goal for this phase was KLD below 0.3 without QAT on
-Qwen3-1.7B. It was not reached, and the light and medium QAT sessions of
-Sections 6.4 and 6.5 did not reach it either: the best honest 1.7B
-point before code-level training is 0.35844, full sequential GSQ
-reached 0.32450 against its same-session base (Section 6.7), and
-the levers that remained after 0.38282 each
-returned less than hoped: large Hessian calibration 0.00655 on the
-anchor, vocabulary quantizer upgrade 0.00031 at 6-bit, error
-compensation in one-shot form negative and in sequential form
-positive but modest at 0.00701, and larger token budgets in scale
-training negative (qat3b 0.38913, qat5b 0.40549), with all three
-medium arms early-stopping on held-out data. At Qwen3-4B the
-same format measured 0.25406 at the anchor, below 0.3 with no
-recovery training, so the floor is size dependent.
-A literature review found no verified 2025 to 2026 PTQ paper that is
-near-lossless at a true total of 3 to 4 bpw on Qwen models of 1B to
-4B with comparable KLD evidence; good published numbers usually carry
-an FP16 vocabulary head that pushes total size above 5 bpw. On the
-evidence measured here, the honest floor without QAT is in the low
-to mid 0.30s if sequential error compensation works, and below 0.3
-without QAT is possible but not the base case. The 0.09 long-term
-target is out of reach without QAT.
+The below-0.3 question is now answered with measured files, and
+the answer came from elastic allocation, not from the levers
+that were expected to close the gap. The dual-only path stalled
+above the gate: best honest point 0.35844 after sequential GPTAQ
+and medium QAT (Section 6.5), full sequential GSQ 0.32450
+against its same-session base (Section 6.7), selective GSQ
+0.31887 (Section 6.10), and a ceiling probe at 0.28205 only
+after the first elastic step (Section 6.23). Elastic allocation,
+upgrading the most sensitive matrices from dual-ternary to GPTQ
+INT4 under exact byte accounting, crossed the gate at 1.7B with
+8 INT4 matrices at KLD 0.29283 (Section 6.13), and spending the
+measured rANS slack on further gated elastic batches, with KD
+arms accepted only through fresh-session gates, reached a real
+file of 866,497,621 bytes at KLD from file 0.11878, 755,179
+bytes below Q3_K_S at 867,252,800 bytes and below its recorded
+KLD 0.19350 (Section 6.24). Entropy coding contributed bytes,
+not quality: the entropy-only v4 file kept KLD exactly 0.17190
+while shrinking from 862,725,635 to 841,791,187 bytes.
 
-Sequential GPTAQ has now run on the real model (Section 6.5):
-block by block with drift recomputed after each replacement,
-per-layer gamma chosen on held-out calibration columns and capped
-at 0.25, a target-displacement budget with automatic gamma
-halving, per-layer rollback if the held-out objective worsens, and
-a checkpoint after every block. It improved the anchor by 0.00701
-KLD, from 0.39506 to 0.38805. Recent published analysis warns
-that when the codec is already strong, the compensable fraction
-of propagated error can fall to 6 to 8 percent; the measured gain
-is consistent with that warning. Error compensation is therefore
-a real but small lever at this operating point, not the lever
-that closes the remaining distance to the gate, 0.02450 after
-the full GSQ run of Section 6.7.
+The same recipe at larger sizes produced measured files below
+the gate and below their Q3_K_S byte budgets: Qwen3-4B at
+1,863,284,886 bytes, KLD from file 0.13384, perplexity 23.4094,
+MMLU 0.5930; Qwen3-8B at 3,756,496,693 bytes, KLD from file
+0.15283, perplexity 19.1016, MMLU 0.6579 (Section 6.25). The
+Tucy A Chat 4B branch reached canonical held-out KLD loop2
+0.17432 and loop4 0.16797 with a real export of 1,999,511,290
+bytes (Section 6.26). Two honest limits remain. First, the
+long-term KLD target of 0.09 is still not reached at any size.
+Second, quality at equal size is not the same as a released,
+fast product: phone decode for the earlier 0.28205 file
+measured 6.4 tokens per second against Q3_K_S at 8.2 on the
+same phone, the exact packed resident file is built but its
+phone number is unmeasured, and MMLU for the final 1.7B file
+and Tucy phone and MLX parity are still missing (Sections
+6.24, 6.26, 6.27, and 10).
 
-Matched production controls now replace the earlier approximate external placement. Under the canonical slices, Q3_K_S measured KLD 0.19350 at 867,252,800 bytes and 4.0324 total-file bpw, while SDT measured 0.32450 at 862,998,080 bytes and 4.0126 total-file bpw (Section 6.8). SDT is therefore 0.13100 KLD worse at near-equal total size. Q4_K_S measured 0.03991 at 4.9295 total-file bpw and remains a larger-size quality target. No equal-size quality win is claimed.
+A literature review found no verified 2025 to 2026 PTQ paper
+that is near-lossless at a true total of 3 to 4 bpw on Qwen
+models of 1B to 4B with comparable KLD evidence; good published
+numbers usually carry an FP16 vocabulary head that pushes total
+size above 5 bpw. The measured floor reported here is
+therefore specific: dual-ternary alone floors in the low 0.30s
+at 1.7B under this recipe, and the elastic INT4 mix is what
+moves the floor to 0.11878 from file. Whether that mix still
+deserves the multiplier-free claim in full is stated plainly:
+the INT4 matrices use integer multiply-accumulate kernels, so
+the format is multiplier-free only on its dual-ternary part.
 
-### 9.2 Why QAT is next, and what it needs
+### 9.2 What is next, and what it needs
 
-Comparable published ternary models at this size rely on heavy
-retraining whose recipe is not public. SDT differs by keeping the
-dual-plane format and the ready-made base model, so a light QAT stage
-only has to teach scales, norms, and a small set of continuous
-parameters to live inside the format, starting from the 0.32450 point
-instead of from scratch. The light and medium forms of this stage have now run
-(Sections 6.4 and 6.5) and confirmed the lever without crossing
-0.3 at 1.7B; code-level training that can change ternary assignments has
-now run over the full model (Section 6.7) and returned
-0.02896 against its same-session base; what remains is
-stronger recovery on top of that checkpoint, such as
-distillation or stronger QAT with more trainable parameters,
-not a repeat of the scale recipe at a larger token count,
-which already failed twice. Published evidence that QAT from a
-pretrained checkpoint can be cheap exists for a 1.3B ternary model
-trained with distillation on about 100M tokens, a few GPU-hours on
-one high-end card. The plan is staged with hard gates: freeze and
-assert the corpus and reproduce the anchor before any training spend;
-run recovery training from the full GSQ checkpoint, early stop
-on held-out KLD, with a KLD report after every stage and a hard
-stop if a stage misses its gate. In parallel,
-the 4B point at 0.25406 needs perplexity, benchmark, export, and
-matched-format measurement, which is the nearest path to a first
-released SDT model. If 1.7B KLD goes below 0.3, the same
-confirmation follows before any model release. If it does not, the
-full result is published and the measured floor is stated plainly.
-Stronger code-level training depends on compute beyond the
-sessions reported here; public credit for any future support is
-given only after it has landed and been used. No sponsor is named
-in this draft.
+The next steps are no longer crossing 0.3; that gate is passed
+at 1.7B, 4B, and 8B with from-file numbers. What remains is
+closing the speed and confirmation gaps without losing the
+quality already measured. In order: measure phone decode for
+the exact packed resident file and for the final 0.11878 file,
+whose phone GGUF is exported but unmeasured (Sections 6.24
+and 6.27); measure MMLU and generation diagnostics for the
+final 1.7B file; rerun same-session Q3_K_S controls beside the
+4B and 8B files before any equal-size quality claim at those
+sizes (Section 6.25); measure Tucy phone decode and MLX
+reference parity (Section 6.26); and resolve the snapshot
+restore discrepancy, where post-KD in-session numbers measured
+better than after restore and the cause is not established
+(Section 6.24). Stronger code-level training toward the 0.09
+long-term target remains open and depends on compute beyond
+the sessions reported here; public credit for any future
+support is given only after it has landed and been used. No
+sponsor is named in this draft.
 
 ### 9.3 Kernel co-design
 
@@ -1449,9 +1446,13 @@ matched to a lookup-table kernel using addition and subtraction,
 never unpacking to float, int8 activations, NEON instructions,
 fusion, and cache tiling. The engine must support the 6-bit
 vocabulary tensor and per-group scales of the current operating
-point. The packed layout is deliberately not frozen until a kernel
-prototype produces bandwidth numbers on the target phone and the
-quality gate is passed. No SDT speed claim is made in this paper.
+point. SDT phone decode is now measured: 6.4 tokens per second for
+the earlier elastic file at checkpoint KLD 0.28205, two threads
+on the big cores, against Q3_K_S at 8.2 on the same phone
+(Section 6.27). The exact packed resident layout is built and
+roundtrip verified, but its phone number is unmeasured, so no
+packed speed claim is made. Speed remains behind Q3_K_S until
+that measurement exists.
 
 ### 9.4 Prior-art positioning
 
@@ -1492,8 +1493,9 @@ model would occupy roughly 1.3 to 1.5 GB, against about 3 GB at FP8
 and 6 GB at FP16, which would make it usable on laptops without a
 discrete GPU and on mid-range phones if a lookup-table kernel
 sustains bandwidth; those size figures are arithmetic, and no speed
-figure is claimed before measurement. The order of work is fixed:
-text model below the 0.3 gate first, then a quality probe of SDT on
+figure is claimed before measurement. The order of work was fixed: text model below the 0.3 gate
+first, which Sections 6.13 and 6.24 now report, then a quality
+probe of SDT on
 the image model against its original and against existing ternary
 image models, and only then fine-tuning and distillation, which the
 project's designer can direct with graphic-design judgement and data.
@@ -1503,79 +1505,93 @@ yet and none is claimed.
 
 ## 10. Limitations and missing measurements
 
-- No perplexity. WikiText-2 perplexity at the current operating
-  point has not been measured. KLD does not convert to perplexity.
-- No benchmark scores. MMLU or equivalent, and the project's own
-  benchmark suite, have not been run on an exported SDT model. The
-  model has not been exported to a runnable format yet; export,
-  loader, and correctness testing are estimated at hours of work, and
-  a full benchmark run at hours of GPU time, but neither has happened.
-- Matched-format comparison is now measured for Q3_K_S, Q3_K_M, IQ3_S,
-  Q4_K_S, and a Q8_0 sanity control (Section 6.8). The result is
-  negative at near-equal size: Q3_K_S KLD 0.19350 against SDT 0.32450.
-  Q2_K and IQ2_M controls, perplexity, and benchmark confirmation are
-  still missing. The SDT rebuild anchor drift of 0.00868 in Section 6.9
-  is unresolved and must be explained before recovery gains are claimed.
-- Eval slices are reported for the 0.38144 1.7B point and the
-  0.25406 4B point (Section 6.4); slice detail for the 0.35844
-  point is in the published session JSON, and slice detail for
-  the 0.32450 full GSQ point is not yet published. The headline KLD is dominated
-  by the long-context slice in both. The schema_break,
-  thinking_burnout, and repetition_loop diagnostics the format was
-  designed around still need to be measured and reported.
-  The small eval, under two thousand tokens in Phase 1 slices, makes
-  p99 and max directional.
-- Held-out versus canonical disagreement is unresolved (Section 7.1).
-  Checkpoint selection on held-out data is more honest than selection
-  on the evaluation, and it produced the headline point, but in two
-  later configurations held-out improvement accompanied canonical
-  worsening. A larger, fixed held-out set aligned with the canonical
-  slices is needed before QAT checkpoint selection can be trusted.
-- Two sizes, one family. Headline evidence is Qwen3-1.7B, with one
-  Qwen3-4B scaling session (Section 6.4) at the same operating
-  point. Nothing here licenses claims about other families,
-  mixture-of-experts models, or sizes beyond the two measured. The
-  4B point has no perplexity, benchmark, or export confirmation
-  yet.
-- Baseline fairness. The Phase-1 INT4 control reuses SDT's layer plan
-  instead of its own ranking, and CAT-Q has not been measured on this
-  evaluation at equal total size.
-- No speed measurement. No SDT kernel number exists. The phone
-  figures in Section 9.3 are measurements of other models used as a
-  design constraint, not SDT results.
-- Elastic mode is unmeasured. The tiered-loading variant is defined
-  and its ablation has not been run.
-- Compute accounting. Session costs were tracked per session against
-  caps, but exact final billing, including tax, was higher than the
-  running estimates used during the sessions. Cost figures in session
-  logs are therefore approximate and no cost-efficiency claim is made
-  in this paper.
+- Speed is behind. Phone decode measured 6.4 tokens per second
+  for the earlier Qwen3-1.7B file at checkpoint KLD 0.28205,
+  against Q3_K_S at 8.2 on the same phone (Section 6.27). The
+  exact packed resident file and the final 0.11878 phone GGUF
+  are built, but their phone numbers are unmeasured. No speed
+  win is claimed.
+- Intelligence confirmation is incomplete at 1.7B. Perplexity
+  from the final file is 23.1654 against the teacher at
+  21.1796, and MMLU from the earlier v3 file was 0.4280 against
+  the teacher at 0.5790, but MMLU for the final 0.11878 file
+  is unmeasured, and the schema_break, thinking_burnout, and
+  repetition_loop diagnostics still need reporting for the
+  final files. At 4B and 8B, perplexity and MMLU are measured
+  (Section 6.25), but same-session Q3_K_S controls beside
+  those exact files were not rerun, so no equal-size quality
+  win is claimed at 4B or 8B.
+- The 1.7B control comparison has caveats. The production
+  controls measured alongside Section 6.24 are larger than the
+  recorded 867,252,800-byte Q3_K_S reference and were measured
+  without activation quantization, while the SDT student uses
+  int8 per-token activation quantization. The recorded Q3_K_S
+  point, KLD 0.19350 at 867,252,800 bytes, is from the earlier
+  matched measurement.
+- Snapshot restore is not exact. Post-KD in-session numbers
+  measured better than after restore across sessions (0.21378
+  restored as 0.22945), a second KD round was rejected for
+  failing cross-session reproduction, and the cause is not
+  established (Section 6.24). Only from-file numbers are
+  claimed for final points.
+- Tucy is unconfirmed on device. Canonical KLD loop2 0.17432
+  and loop4 0.16797 and the 1,999,511,290-byte export are
+  measured from file, with identity leakage zero and collapse
+  passed, but phone decode speed, MLX reference parity, and
+  any Grid claim are unmeasured (Section 6.26).
+- Held-out versus canonical disagreement is unresolved
+  (Section 7.1). Checkpoint selection on held-out data is more
+  honest than selection on the evaluation, but in two later
+  configurations held-out improvement accompanied canonical
+  worsening.
+- Families and sizes are limited. Evidence is Qwen3 at 1.7B,
+  4B, and 8B, plus the Tucy A Chat 4B branch. Nothing here
+  licenses claims about other families or
+  mixture-of-experts models.
+- Baseline fairness. The Phase-1 INT4 control reuses SDT's
+  layer plan instead of its own ranking, and CAT-Q has not
+  been measured on this evaluation at equal total size.
+- The long-term target is not reached. KLD 0.09 remains out
+  of reach at every measured size; the best from-file point
+  is 0.11878 at 1.7B.
+- No model is released with this draft.
+- Compute accounting. Session costs were tracked per session
+  against caps, but exact final billing, including tax, was
+  higher than the running estimates used during the sessions.
+  Cost figures in session logs are therefore approximate and
+  no cost-efficiency claim is made in this paper.
 
 ## 11. Conclusion
 
-SDT began as a surgical allocation hypothesis and was corrected by
-measurement twice: low second-plane coverage loses to INT4 at equal
-size, and an FP16 vocabulary tensor was consuming the budget the body
-needed. At the corrected operating point, full dual-ternary coverage
-with a 6-bit vocabulary, held-out-selected scale and norm training
-reaches KLD 0.35844 on Qwen3-1.7B against the FP16 teacher after
-sequential GPTAQ and medium QAT, and full sequential GSQ over
-all 28 blocks then reached 0.32450 against its same-session
-base of 0.35346, still above the 0.3 gate and not a release,
-while the
-plain anchor reaches 0.25406 on Qwen3-4B at 3.713 total bpw, the
-first SDT point below 0.3. A broad set of post-training levers was
-tested and closed with published numbers, the calibration corpus was
-frozen with verifiable hashes, and two measurement artifacts,
-streaming-corpus drift and TF32 matmul, were caught, corrected, and
-recorded. KLD below 0.3 on Qwen3-1.7B was the goal for this phase
-and was not reached, with or without light and medium QAT. The
-next steps are recovery training on top of the full GSQ
-checkpoint for 1.7B, and
-perplexity, benchmark, export, and
-matched-format measurement for the 4B point before any model
-release. At 1.7B the matched control is decisive and negative for now: Q3_K_S at near-equal total size measured KLD 0.19350 against SDT 0.32450, and light KD recovery from the GSQ checkpoint gained only 0.00104 with unexplained rebuild anchor drift of 0.00868. The image-model branch is recorded as future work behind
-the text quality gate.
+SDT began as a surgical allocation hypothesis and was
+corrected by measurement three times: low second-plane
+coverage loses to INT4 at equal size, an FP16 vocabulary
+tensor was consuming the budget the body needed, and
+dual-ternary alone floors above the quality gate at 1.7B.
+Elastic allocation, upgrading only the most sensitive
+matrices to GPTQ INT4 under exact byte accounting, is the
+step that crossed the gate: 8 INT4 matrices reached KLD
+0.29283 (Section 6.13), and spending measured rANS slack on
+further gated elastic batches with fresh-session-gated KD
+produced a real Qwen3-1.7B file of 866,497,621 bytes at KLD
+from file 0.11878, below the recorded Q3_K_S size and KLD,
+with perplexity 23.1654 against the teacher at 21.1796
+(Section 6.24). The same recipe produced Qwen3-4B at KLD from
+file 0.13384 and Qwen3-8B at 0.15283, both below their
+Q3_K_S byte budgets with perplexity and MMLU measured
+(Section 6.25), and the Tucy A Chat 4B branch reached
+canonical loop2 0.17432 and loop4 0.16797 in a
+1,999,511,290-byte export (Section 6.26). Entropy coding
+contributed bytes only and is never credited with quality.
+
+The honest limits are equally clear. Phone decode at 6.4
+tokens per second still trails Q3_K_S at 8.2, the packed
+resident phone number is unmeasured, MMLU for the final 1.7B
+file and Tucy device parity are missing, snapshot restore
+after KD is not exact and its cause is unknown, and the 0.09
+long-term KLD target is not reached. No model is released
+with this draft. The image-model branch remains future work
+after the text confirmation and speed measurements above.
 
 ## 12. Reproducibility
 
