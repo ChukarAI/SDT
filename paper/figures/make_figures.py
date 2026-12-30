@@ -29,24 +29,18 @@ def save(fig, name):
     plt.close(fig)
     print(name)
 
-# 1. KLD progression
-labels = ["75% T2\nFP16 vocab\n(old point)", "100% T2\n4-bit vocab", "100% T2\n6-bit vocab\n(anchor)", "Scale/norm training\nheld-out selected\n(best at that stage)"]
-vals = [0.69633, 0.43345, 0.40526, 0.38282]
-fig, ax = plt.subplots(figsize=(8.2, 4.6))
-ax.plot(range(4), vals, color=ACCENT, lw=2.4, marker="o", ms=8, zorder=3)
+# 1. Full KLD progression to final file (stages, protocols noted in paper)
+labels = ["75% T2\nFP16 vocab\n2026-12-21", "100% T2\n4-bit vocab", "100% T2\n6-bit vocab", "Scale/norm\ntraining", "GPTAQ +\nmedium QAT\n2026-12-23", "Full GSQ\n2026-12-24", "Elastic 8 INT4\n2026-12-25", "Elastic v3\n76 INT4", "Final file\nfresh process\n2026-12-30"]
+vals = [0.69633, 0.43345, 0.40526, 0.38282, 0.35844, 0.32450, 0.29283, 0.17190, 0.11878391880078414]
+fig, ax = plt.subplots(figsize=(9.2, 4.8))
+ax.plot(range(len(vals)), vals, color=ACCENT, lw=2.4, marker="o", ms=7, zorder=3)
+ax.scatter([8], [vals[8]], s=260, marker="*", color="#9467bd", zorder=4)
 for i, v in enumerate(vals):
-    ax.annotate(f"{v:.5f}" if i == 3 else f"{v:.5f}", (i, v), textcoords="offset points",
-                xytext=(0, 12), ha="center", fontsize=10, fontweight="bold", color=INK)
-# optimistic point
-ax.scatter([3], [0.3738], s=90, facecolors="none", edgecolors=WARN, linewidths=2, zorder=4)
-ax.annotate("0.3738 eval-selected\n(optimistic, not headline)", (3, 0.3738),
-            textcoords="offset points", xytext=(-8, -30), ha="right", fontsize=9, color=WARN)
-ax.axhline(0.30, color=BAD, lw=1.6, ls="--")
-ax.text(0.02, 0.312, "Gate 0.30: not reached then (final later: 0.11878)", color=BAD, fontsize=9.5)
-ax.set_xticks(range(4)); ax.set_xticklabels(labels, fontsize=9)
+    ax.annotate(f"{v:.5f}", (i, v), textcoords="offset points", xytext=(0, 11), ha="center", fontsize=9, fontweight="bold", color=INK)
+ax.set_xticks(range(len(vals))); ax.set_xticklabels(labels, fontsize=8.2)
 ax.set_ylabel("KLD vs FP16 teacher (lower is better)")
-ax.set_title("Historical: SDT KLD progression on Qwen3-1.7B, 2026-12-21")
-ax.set_ylim(0.26, 0.78)
+ax.set_title("SDT KLD progression on Qwen3-1.7B: 0.69633 to final 0.11878")
+ax.set_ylim(0.05, 0.78)
 save(fig, "fig1_kld_progression")
 
 # 2. Vocab sweep bpw vs KLD
@@ -62,12 +56,10 @@ for (lab, x, y), off in zip(pts, offsets):
 ax.scatter([5.3779], [0.69633], s=80, color=BAD, marker="x", linewidths=2.2)
 ax.annotate("Old point: 75% T2, FP16 vocab\n0.69633 at 5.3779 bpw", (5.3779, 0.69633),
             textcoords="offset points", xytext=(-70, 8), ha="center", fontsize=9, color=BAD)
-ax.axhline(0.30, color=BAD, lw=1.4, ls="--")
-ax.text(3.55, 0.312, "Gate 0.30 (final file later: 0.11878, Fig. 9)", color=BAD, fontsize=9)
 ax.set_xlabel("Total bits per weight, whole model including vocabulary tensor")
 ax.set_ylabel("KLD vs FP16 teacher (lower is better)")
 ax.set_title("Historical: vocabulary width sweep at 100% T2 coverage")
-ax.set_xlim(3.38, 5.55); ax.set_ylim(0.27, 0.76)
+ax.set_xlim(3.38, 5.55); ax.set_ylim(0.34, 0.76)
 save(fig, "fig2_vocab_sweep")
 
 # 3. Closed paths: delta vs same-session anchor
@@ -130,15 +122,13 @@ fig, ax = plt.subplots(figsize=(8.2, 4.6))
 ax.plot(range(5), vals5, color=ACCENT, lw=2.4, marker="o", ms=8, zorder=3)
 ax.axhline(0.38144, color=GREY, lw=1.4, ls=":")
 ax.text(3.55, 0.3835, "Previous best 0.38144", color=GREY, fontsize=9, ha="right")
-ax.axhline(0.30, color=BAD, lw=1.6, ls="--")
-ax.text(0.02, 0.305, "Gate 0.30: not reached at that stage, gap 0.05844 (final later: 0.11878)", color=BAD, fontsize=9.5)
 for i, v in enumerate(vals5):
     ax.annotate(f"{v:.5f}", (i, v), textcoords="offset points", xytext=(0, 12),
                 ha="center", fontsize=10, fontweight="bold", color=INK)
 ax.set_xticks(range(5)); ax.set_xticklabels(labels5, fontsize=9)
 ax.set_ylabel("KLD vs FP16 teacher (lower is better)")
 ax.set_title("Historical: sequential GPTAQ and medium QAT, 2026-12-23, 3.962 total bpw")
-ax.set_ylim(0.27, 0.43)
+ax.set_ylim(0.33, 0.43)
 save(fig, "fig5_gptaq_medqat")
 
 # 6. Entropy and scale file-size saving breakdown
@@ -164,8 +154,6 @@ refit7 = [0.35346, 0.35297, 0.35297, 0.35297]
 fig, ax = plt.subplots(figsize=(8.2, 4.8))
 ax.axhline(0.35346, color=GREY, lw=1.4, ls=":")
 ax.text(27, 0.3546, "Same-session base 0.35346", color=GREY, fontsize=9, ha="right")
-ax.axhline(0.30, color=BAD, lw=1.6, ls="--")
-ax.text(27, 0.303, "Gate 0.30: not reached in pilot (final later: 0.11878)", color=BAD, fontsize=9.5, ha="right")
 ax.plot(blocks7, refit7, color=GREY, lw=2.0, marker="s", ms=7, label="Refit only (control), final 0.35297")
 ax.plot(blocks7, limited7, color=ACCENT, lw=2.4, marker="o", ms=8, label="GSQ limited scale, final 0.33130")
 ax.plot(blocks7, frozen7, color=BLUE, lw=2.4, marker="^", ms=8, label="GSQ frozen scale, final 0.33285")
@@ -176,7 +164,7 @@ for x, y in zip(blocks7, frozen7):
 ax.set_xticks(blocks7); ax.set_xlabel("Pilot block completed (4 of 28 blocks only, no extrapolation)")
 ax.set_ylabel("KLD vs FP16 teacher (lower is better)")
 ax.set_title("Historical: GSQ dual-plane pilot on Qwen3-1.7B, 2026-12-23")
-ax.set_ylim(0.29, 0.365); ax.legend(frameon=False, fontsize=9, loc="lower left")
+ax.set_ylim(0.31, 0.365); ax.legend(frameon=False, fontsize=9, loc="lower left")
 save(fig, "fig7_gsq_pilot")
 
 # 8. Full sequential GSQ, 28 blocks, 2026-12-24
@@ -184,15 +172,13 @@ labels8 = ["Same-session\nbase", "GSQ pilot\n4 blocks\nlimited scale", "Full seq
 vals8 = [0.35346, 0.33130, 0.32450, 0.32062]
 fig, ax = plt.subplots(figsize=(8.2, 4.6))
 ax.plot(range(4), vals8, color=ACCENT, lw=2.4, marker="o", ms=8, zorder=3)
-ax.axhline(0.30, color=BAD, lw=1.6, ls="--")
-ax.text(0.02, 0.303, "Gate 0.30: not reached by GSQ alone, gap 0.02450 (elastic + KD later: 0.11878)", color=BAD, fontsize=9.5)
 for i, v in enumerate(vals8):
     ax.annotate(f"{v:.5f}", (i, v), textcoords="offset points", xytext=(0, 12),
                 ha="center", fontsize=10, fontweight="bold", color=INK)
 ax.set_xticks(range(4)); ax.set_xticklabels(labels8, fontsize=9)
 ax.set_ylabel("KLD vs FP16 teacher (lower is better)")
 ax.set_title("Historical: full sequential GSQ, 2026-12-24, 3.9619 total bpw, 531 minutes")
-ax.set_ylim(0.29, 0.375)
+ax.set_ylim(0.305, 0.375)
 save(fig, "fig8_gsq_full")
 
 
@@ -207,34 +193,65 @@ pts9 = [
     ("SDT elastic8 packed\n873,007,056 B", 873.007056, 0.29283, "s", "#ff7f0e", (-92,8)),
 ]
 fig, ax = plt.subplots(figsize=(8.6, 5.2))
-ax.axhline(0.30, color=GREY, lw=1.2, ls="--")
-ax.text(816, 0.304, "gate 0.30", color=GREY, fontsize=9)
 for label, x, y, m, c, off in pts9:
     ax.scatter([x], [y], s=170 if m=="*" else 110, marker=m, color=c, zorder=4)
     ax.annotate(f"{label}\n{y:.5f}", (x, y), textcoords="offset points", xytext=off, fontsize=8.5, color=INK)
 ax.annotate("", xy=(841.791187, 0.17190), xytext=(862.725635, 0.17190),
             arrowprops=dict(arrowstyle="->", color=GREY, lw=1.4, ls="--"))
-ax.text(842, 0.142, "entropy coding: bytes only, KLD unchanged", fontsize=8.5, color=GREY)
+ax.text(843, 0.192, "entropy coding: bytes only, KLD unchanged", fontsize=8.5, color=GREY)
 ax.set_xlabel("measured file size (MB, decimal)")
 ax.set_ylabel("KLD vs FP16 teacher (lower is better)")
-ax.set_title("Qwen3-1.7B: measured file size vs KLD (2026-12-27)")
+ax.set_title("Qwen3-1.7B: measured file size vs KLD (final fresh-process 0.11878)")
 ax.set_xlim(815, 882); ax.set_ylim(0.10, 0.325)
 save(fig, "fig9_qwen17_size_kld")
 
-# 10. Larger models and Tucy, measured files only (2026-12-27)
-labels10 = ["Qwen3-4B\nSDT file\n1,863,284,886 B", "Qwen3-8B\nSDT file\n3,756,496,693 B",
-            "Qwen3-8B\nQ3_K_S recorded\n2026-12-25, not\nsame-session\n3,769,612,096 B", "Tucy A Chat 4B\ncanonical loop2\n1,999,511,290 B",
-            "Tucy A Chat 4B\ncanonical loop4\n1,999,511,290 B"]
-vals10 = [0.13384, 0.15283, 0.10398, 0.17432, 0.16797]
+# 10. Larger models and Tucy, fresh-process records (2026-12-30)
+labels10 = ["Qwen3-4B\nSDT firm record", "Qwen3-8B\nSDT record\n3,768,983,619 B",
+            "Qwen3-8B\nQ3_K_S same-session\ncontrol", "Tucy A Chat 4B\ncanonical loop2\n1,999,928,518 B",
+            "Tucy A Chat 4B\ncanonical loop4\n1,999,928,518 B"]
+vals10 = [0.11422, 0.14299, 0.10231, 0.1538685912854361, 0.14777730145464932]
 colors10 = [BLUE, BLUE, GREY, "#ff7f0e", "#ff7f0e"]
 fig, ax = plt.subplots(figsize=(8.6, 5.0))
 bars = ax.bar(labels10, vals10, color=colors10, alpha=0.88)
-ax.axhline(0.30, color=BAD, lw=1.4, ls="--")
-ax.text(4.45, 0.305, "gate 0.30", color=BAD, fontsize=9, ha="right")
 for b, v in zip(bars, vals10):
     ax.text(b.get_x()+b.get_width()/2, v+0.006, f"{v:.5f}", ha="center", fontsize=10, fontweight="bold", color=INK)
 ax.set_ylabel("KLD (lower is better)")
-ax.set_title("Qwen3-4B, Qwen3-8B and Tucy: measured KLD, 8B control recorded 2026-12-25")
-ax.set_ylim(0, 0.34)
+ax.set_title("Qwen3-4B, Qwen3-8B and Tucy: fresh-process KLD records, 2026-12-30")
+ax.set_ylim(0, 0.18)
 plt.setp(ax.get_xticklabels(), fontsize=8.5)
 save(fig, "fig10_8b_tucy")
+
+# 11. Tucy intelligence retention, 10,140 records (2026-12-30)
+import numpy as np
+tasks = ["MMLU\n1140", "GSM8K\n250", "IFEval\n200", "tool JSON\n100"]
+ret = {1:[92.20430107526882,94.20289855072464,96.49122807017545,85.10638297872342],
+       2:[96.33375474083438,99.06976744186046,106.42201834862384,174.50980392156862],
+       4:[94.8905109489051,104.62962962962963,113.99999999999999,120.0]}
+fig, ax = plt.subplots(figsize=(8.6, 5.0))
+x=np.arange(4); w=0.25
+for i,loop in enumerate([1,2,4]):
+    bars=ax.bar(x+(i-1)*w, ret[loop], w, label=f"loop{loop}")
+    for b,v in zip(bars,ret[loop]):
+        ax.text(b.get_x()+b.get_width()/2, v+2, f"{v:.1f}", ha="center", fontsize=8)
+ax.axhline(100,color=BAD,lw=1.4,ls="--")
+ax.text(3.45,103,"teacher = 100",color=BAD,fontsize=9,ha="right")
+ax.set_xticks(x); ax.set_xticklabels(tasks)
+ax.set_ylabel("Retention vs teacher (%)")
+ax.set_title("Tucy intelligence retention by loop, 10,140 records (no overall percent)\ntool JSON gap is JSON-only format compliance, not tool ability", fontsize=11)
+ax.set_ylim(0,195); ax.legend(frameon=False)
+save(fig, "fig11_tucy_intelligence")
+
+# 12. Phone speed final 1.7B file (2026-12-30)
+labels12=["SDT final\ndecode","Q3_K_S\ndecode","IQ3_S\ndecode","SDT final\nprefill","Q3_K_S\nprefill","IQ3_S\nprefill"]
+sust=[7.8,8.7,4.1,14,12,5]; best=[9.0,9.8,4.9,18,15,6]
+fig, ax = plt.subplots(figsize=(8.6,5.0))
+x=np.arange(6); w=0.38
+b1=ax.bar(x-w/2,sust,w,label="sustained"); b2=ax.bar(x+w/2,best,w,label="best round")
+for bars in (b1,b2):
+    for b in bars:
+        ax.text(b.get_x()+b.get_width()/2,b.get_height()+0.3,f"{b.get_height():.1f}",ha="center",fontsize=9,fontweight="bold")
+ax.set_xticks(x); ax.set_xticklabels(labels12,fontsize=9)
+ax.set_ylabel("tokens per second")
+ax.set_title("Qwen3-1.7B phone speed, Nothing Phone 2a, 2 threads, same prompt")
+ax.set_ylim(0,21); ax.legend(frameon=False)
+save(fig, "fig12_phone_speed")

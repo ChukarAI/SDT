@@ -10,14 +10,14 @@ integer multiply-accumulate kernels.
 
 ## Status
 
-Updated 2026-12-27. Measured from real exported files:
+Updated 2026-12-30. Measured from real exported files in a fresh process:
 
 | Model | File bytes | KLD from file | Notes |
 |---|---:|---:|---|
-| Qwen3-1.7B SDT final | 866,497,621 | **0.11878** | 755,179 bytes below Q3_K_S (867,252,800 bytes, recorded KLD 0.19350); perplexity 23.1654 vs teacher 21.1796; MMLU for this final file unmeasured (earlier v3 file: 0.4280) |
-| Qwen3-4B SDT | 1,863,284,886 | **0.13384** | Below Q3_K_S byte budget; perplexity 23.4094; MMLU 0.5930 |
-| Qwen3-8B SDT | 3,756,496,693 | **0.15283** | Below Q3_K_S byte budget; perplexity 19.1016; MMLU 0.6579 (750/1140). Recorded Q3_K_S control 2026-12-25, not same-session: KLD 0.10398, perplexity 12.0028, MMLU 0.7123, so 8B is still behind that rival |
-| Tucy A Chat 4B | 1,999,511,290 | **0.17432 loop2, 0.16797 loop4** | Canonical held-out; identity leakage zero; collapse passed; phone and MLX parity unmeasured |
+| Qwen3-1.7B SDT final | 866,497,621 | **0.11878391880078414** | 75 dual and 121 INT4 matrices; 755,179 bytes below Q3_K_S (867,252,800 bytes, recorded KLD 0.19350); perplexity 23.16539295869035 vs teacher 21.179639153546212; MMLU 546/1140; phone decode 7.8 tok/s sustained, 9.0 best round, prefill 14 and 18, vs Q3_K_S 8.7/9.8 decode and 12/15 prefill |
+| Qwen3-4B SDT | firm record file | **0.11422** | Later candidates KLD 0.11218 and 0.10998 from file were rejected by perplexity and MMLU gates; no new record claimed |
+| Qwen3-8B SDT | 3,768,983,619 | **0.14299** | Perplexity 18.606471086915565; MMLU 740/1140; same-session Q3_K_S control KLD 0.10231, perplexity 11.760281, MMLU 806/1140; swap candidates to KLD 0.13711 rejected on perplexity, so 8B stays behind |
+| Tucy A Chat 4B | 1,999,928,518 | **0.1538685912854361 loop2, 0.14777730145464932 loop4** | Canonical KLD; identity leakage zero; collapse passed; intelligence benchmark 10,140/10,140 records, loop2 MMLU 762/1140 vs teacher 791 (retention 96.33375474083438%), GSM8K 213/250 vs 215 (99.06976744186046%); phone speed and MLX parity unmeasured; no overall intelligence percent claimed |
 
 - KLD below 0.3 is reached at 1.7B, 4B, and 8B. Dual-ternary
   alone stalled above the gate at 1.7B (full sequential GSQ
@@ -29,18 +29,18 @@ Updated 2026-12-27. Measured from real exported files:
   Entropy coding changes bytes, not KLD: the entropy-only file
   kept KLD exactly 0.17190 while shrinking from 862,725,635 to
   841,791,187 bytes.
-- Honest limits: phone decode measured 6.4 tokens per second
-  for the earlier file at checkpoint KLD 0.28205, against
-  Q3_K_S at 8.2 on the same phone; the exact packed resident
-  file is built but its phone number is unmeasured.
-  Same-session Q3_K_S controls beside the 4B and 8B files were
-  not rerun. The long-term KLD target of 0.09 is not reached.
-  No model is released yet.
+- Honest limits: final 1.7B phone decode 7.8 tok/s sustained and 9.0 best round still trails Q3_K_S at 8.7 and 9.8, although prefill is ahead (14/18 vs 12/15). Lower-KLD Qwen candidates keep failing perplexity or MMLU gates. The long-term KLD target of 0.09 is not reached. Tucy phone speed and MLX parity are unmeasured. No model is released yet.
 - Full paper: [`paper/sdt-paper-draft.md`](paper/sdt-paper-draft.md)
+
+![Qwen3-1.7B KLD progression to final 0.11878](paper/figures/fig1_kld_progression.png)
 
 ![Qwen3-1.7B size vs KLD](paper/figures/fig9_qwen17_size_kld.png)
 
-![Qwen3-4B and Qwen3-8B SDT files, Qwen3-8B Q3_K_S recorded control 0.10398 not same-session, and Tucy canonical KLD](paper/figures/fig10_8b_tucy.png)
+![Qwen3-4B firm record, Qwen3-8B record vs same-session Q3_K_S control 0.10231, and Tucy canonical KLD](paper/figures/fig10_8b_tucy.png)
+
+![Tucy intelligence retention by loop and task, 10,140 records](paper/figures/fig11_tucy_intelligence.png)
+
+![Qwen3-1.7B phone decode and prefill vs Q3_K_S and IQ3_S](paper/figures/fig12_phone_speed.png)
 
 ## The idea in one paragraph
 
@@ -169,7 +169,8 @@ Licensed under the Apache License, Version 2.0. See
 - 2026-12-24: full sequential GSQ reaches 0.32450 at 1.7B, still above the 0.3 gate.
 - 2026-12-25: elastic allocation crosses 0.3 at 1.7B (0.29283, 8 INT4 matrices).
 - 2026-12-26: final Qwen3-1.7B file 866,497,621 bytes, KLD from file 0.11878.
-- 2026-12-27: Qwen3-4B 0.13384, Qwen3-8B 0.15283, Tucy canonical loop2 0.17432, phone 6.4 tokens per second unpacked, packed unmeasured.
+- 2026-12-27: Qwen3-4B and Qwen3-8B elastic files and Tucy canonical measurements (superseded by 2026-12-30 records below).
+- 2026-12-30: fresh-process records fixed at 1.7B KLD 0.11878391880078414 with MMLU 546/1140 and phone decode 7.8 sustained / 9.0 best round; 4B firm record KLD 0.11422; 8B record KLD 0.14299 vs same-session Q3_K_S 0.10231; Tucy final 1,999,928,518 bytes, canonical loop2 0.1538685912854361, intelligence benchmark 10,140/10,140 records.
 
 ## Future work
 

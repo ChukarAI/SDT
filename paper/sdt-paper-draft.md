@@ -2,19 +2,23 @@
 
 Nikan Wystāf, ChukarAI
 
-Draft, 2026-12-21. Updated 2026-12-27. Code and raw results: https://github.com/ChukarAI/SDT
+Draft, 2026-12-21. Updated 2026-12-30. Code and raw results: https://github.com/ChukarAI/SDT
 
 Status of this draft: complete write-up of results measured so far,
-updated through 2026-12-27 (Sections 6.24 to 6.27). Qwen3-1.7B,
-Qwen3-4B, and Qwen3-8B SDT files are now below KLD 0.3 measured
-from file, with perplexity measured at all three sizes and MMLU
-measured at 4B and 8B. No model is released with this draft:
-phone speed for the newest files, MMLU for the final Qwen3-1.7B
-file at KLD 0.11878 (the earlier v3 file measured MMLU 0.4280,
-Section 6.24), and the Tucy phone and MLX parity measurements
-are still missing. Missing
-measurements are listed in Section 10 and are not filled in by
-estimation anywhere in the text.
+updated through 2026-12-30 (Sections 6.24 to 6.28). Qwen3-1.7B,
+Qwen3-4B, and Qwen3-8B SDT files are below KLD 0.3 measured from
+file, with perplexity and MMLU measured at all three sizes. The
+final Qwen3-1.7B file measures KLD 0.11878391880078414 from file
+in a fresh process, MMLU 546 of 1140, and phone decode 7.8 tokens
+per second sustained and 9.0 in the best round against Q3_K_S at
+8.7 and 9.8 in the same rounds (Section 6.28). Tucy A Chat 4B
+reached a 1,999,928,518-byte final file at canonical KLD loop2
+0.1538685912854361 and loop4 0.14777730145464932, and its full
+intelligence benchmark against its teacher completed all 10,140
+records across loop1, loop2, and loop4 (Section 6.28). No model
+is released with this draft: Tucy phone speed and MLX parity are
+still unmeasured. Missing measurements are listed in Section 10
+and are not filled in by estimation anywhere in the text.
 
 ## Abstract
 
@@ -131,12 +135,13 @@ Q3_K_S, at KLD from file 0.11878 against the recorded Q3_K_S
 are larger than the recorded Q3_K_S reference and were measured
 without activation quantization while the SDT student uses int8
 activation quantization, phone speed and MMLU for this point
-are unmeasured, and a second KD round was rejected for failing
-cross-session reproduction. No model is released with this
+were unmeasured at that stage and are reported in the
+2026-12-30 update below; a second KD round was rejected for
+failing cross-session reproduction. No model is released with this
 draft.
 
 
-Updates through 2026-12-27 (Sections 6.24 to 6.27): Section
+Historical updates through 2026-12-27 (Sections 6.24 to 6.27, superseded by the 2026-12-30 update below where they differ): Section
 6.24 reports the final Qwen3-1.7B file above; the same elastic
 and KD recipe then applied at larger sizes produced a
 Qwen3-4B file of 1,863,284,886 bytes at KLD from file 0.13384,
@@ -160,6 +165,38 @@ the big cores, up from 3.7, against Q3_K_S at 8.2 on the same
 phone; an exact packed resident layout that changes no weight
 is built, and its phone number is not yet measured. No model
 is released with this draft.
+
+Update through 2026-12-30 (Section 6.28). Fresh-process
+remeasurement fixed the Qwen3-1.7B record at KLD
+0.11878391880078414 from the 866,497,621-byte file (75 dual and
+121 INT4 matrices), MMLU 546 of 1140, perplexity
+23.16539295869035; a later candidate claiming 0.11710 did not
+reproduce from file and is not a record, and the in-session
+measurement drift behind it was root-caused. On the test phone
+the final file decoded at 7.8 tokens per second sustained and
+9.0 in the best round, prefill 14 and 18, against Q3_K_S at 8.7
+and 9.8 decode and 12 and 15 prefill, and IQ3_S at 4.1 and 4.9
+decode: SDT is close to but still behind Q3_K_S on decode and
+ahead on prefill. Qwen3-4B firm record is KLD 0.11422 from file;
+later candidates reached KLD 0.11218 and 0.10998 from file but
+were rejected by the perplexity and MMLU gates, so no new record
+is claimed. Qwen3-8B record stays KLD 0.14299 from file against
+a same-session Q3_K_S control at 0.10231; swap candidates
+reached KLD 0.13711 from file but were rejected on perplexity.
+Tucy A Chat 4B final file is 1,999,928,518 bytes at canonical
+KLD loop2 0.1538685912854361 and loop4 0.14777730145464932,
+identity leakage zero, collapse passed. Its intelligence
+benchmark completed 10,140 of 10,140 records: at loop2, MMLU
+762 of 1140 against teacher 791 (retention 96.33375474083438
+percent) and GSM8K 213 of 250 against 215 (retention
+99.06976744186046 percent), with IFEval and tool JSON above the
+teacher for format reasons audited in Section 6.28; loop4 and
+loop1 are reported per task and no overall intelligence percent
+is claimed, because no weighting was locked in advance. Tucy
+phone speed and MLX parity remain unmeasured and no model is
+released with this draft.
+
+![Figure 1: Qwen3-1.7B KLD progression from 0.69633 through historical stages to the final fresh-process file at 0.11878391880078414](figures/fig1_kld_progression.png)
 
 ## 1. Timeline and provenance
 
@@ -361,6 +398,8 @@ Reading the table honestly:
   anchor of the 2026-12-21 sessions. Every later claim in this paper
   is therefore judged only against its same-session anchor.
 
+![Historical figure 4: Phase-1 T2 coverage sweep against equal-bpw INT4, FP16 vocabulary protocol, not comparable directly with later sessions](figures/fig4_phase1_pareto.png)
+
 ### 4.2 Error analysis
 
 - Smoothing catastrophe. With SwiGLU smoothing on, 100 percent T2 KLD
@@ -431,6 +470,8 @@ asymmetric overhead of 0.0452 bpw. Second, many published low-bit
 results keep an FP16 head, which at this model size pushes a nominal
 3-bit body above 5 total bpw. Comparisons that do not count the head
 are not comparisons at equal size.
+
+![Historical figure 2: vocabulary width sweep at 100 percent T2 coverage, historical stage before elastic allocation and gated KD](figures/fig2_vocab_sweep.png)
 
 ## 6. Recovery: what training continuous parameters delivers
 
@@ -616,7 +657,7 @@ been measured yet, so the combined saving is not yet a claim of
 equal quality at lower size. Entropy coding of the codes
 themselves changes no weight value.
 
-![Historical figure 5: sequential GPTAQ and medium QAT KLD at that stage, gate not reached then, final file later 0.11878 in figure 9](figures/fig5_gptaq_medqat.png)
+![Historical figure 5: sequential GPTAQ and medium QAT KLD at that stage, historical stage, final file later 0.11878 in figures 1 and 9](figures/fig5_gptaq_medqat.png)
 
 ![Historical figure 6: entropy and scale saving in bytes, entropy coding does not change KLD](figures/fig6_entropy_saving.png)
 
@@ -677,7 +718,7 @@ unexplained, so pilot gains are judged only against the
 same-session base. The full 28-block run that this pilot
 justified is reported next, in Section 6.7.
 
-![Historical figure 7: GSQ dual-plane pilot, gate not reached in pilot, final file later 0.11878](figures/fig7_gsq_pilot.png)
+![Historical figure 7: GSQ dual-plane pilot, historical pilot, final file later 0.11878](figures/fig7_gsq_pilot.png)
 
 ### 6.7 Full sequential GSQ over 28 blocks (2026-12-24)
 
@@ -721,7 +762,7 @@ training had saturated, and that the remaining distance to
 the gate is now 0.02450 rather than 0.05844 measured against
 the Section 6.5 point.
 
-![Historical figure 8: full sequential GSQ alone, gate not reached then, elastic and gated KD later reached 0.11878](figures/fig8_gsq_full.png)
+![Historical figure 8: full sequential GSQ alone, historical stage, elastic and gated KD later reached 0.11878](figures/fig8_gsq_full.png)
 
 
 ### 6.8 Production-format controls at matched total size (2026-12-24)
@@ -1255,7 +1296,6 @@ Still unmeasured for Tucy: phone decode speed, MLX reference
 parity, and any Grid claim. No Tucy release is made with this
 draft.
 
-![Figure 10: Qwen3-4B SDT file 0.13384, Qwen3-8B SDT file 0.15283, Qwen3-8B Q3_K_S recorded control 0.10398 from 2026-12-25 not same-session, Tucy canonical loop2 0.17432 and loop4 0.16797, measured files](figures/fig10_8b_tucy.png)
 
 ### 6.27 Phone speed: 6.4 tokens per second and exact packed resident (2026-12-27)
 
@@ -1282,6 +1322,121 @@ measurement; the packed file phone number is not yet measured
 and no speed claim is made for it. Reaching about 14 tokens
 per second at batch one needs a further resident reduction or
 a different head path, and that remains open.
+
+### 6.28 Fresh-process records, phone speed, and Tucy intelligence (2026-12-28 to 2026-12-30)
+
+This section supersedes the headline numbers of Sections 6.24
+to 6.27 where they differ. Every record below was measured from
+the exported file in a fresh process. In-session numbers that
+did not reproduce from file are reported as rejected, not as
+records.
+
+Qwen3-1.7B. The final file is 866,497,621 bytes with 75 dual
+and 121 INT4 matrices. Fresh-process decode measures KLD
+0.11878391880078414, perplexity 23.16539295869035 against the
+teacher at 21.179639153546212, and MMLU 546 of 1140. A later
+queue reported KLD 0.11710 and MMLU 553 of 1140 in session, but
+fresh decode of that candidate file reproduced the base weights
+exactly, KLD 0.11878391880078414 and MMLU 546 of 1140, with the
+only file difference a lossless re-encoding of vocabulary
+residual components. The 0.11710 claim is therefore withdrawn
+and the distance to KLD below 0.1 is 0.01878391880078414, about
+a 15.8 percent further reduction, which no proven lever in this
+paper reaches. Alpha-ratio funding was also rejected on the
+final file: 4-bit ratio cost 0.00477 and 0.00357 KLD in two
+runs against a 0.0015 gate.
+
+Phone speed, final file. On a Nothing Phone 2a with 2 threads
+on the big cores and the same prompt for every file, the packed
+final file (993 MB class GGUF) measured decode 7.8 tokens per
+second sustained with prefill 14, and 9.0 decode with prefill 18
+in the best round. Q3_K_S (827 MB class) measured 8.7 decode
+and 12 prefill sustained, 9.8 and 15 in the best round. IQ3_S
+(955 MB class) measured 4.1 decode and 5 prefill sustained, 4.9
+and 6 in the best round. SDT decode is therefore close to but
+still behind Q3_K_S, prefill is ahead, and both are far ahead of
+IQ3_S. N-gram drafting gave no gain in ordinary chat (draft
+acceptance 5 of 16, 2 of 12, and 2 of 9 in three rounds) and is
+off by default outside code and editing. An exact 56-byte body
+layout was rejected by cycle modelling, about 105 to 125 cycles
+per 256 weights against about 68.9 for the current layout, so
+the kernel work stopped at the measured point rather than
+trading intelligence for speed.
+
+Qwen3-4B. The firm record is KLD 0.11422 from file. A
+conditional candidate at KLD 0.11096 did not reproduce from
+saved state (re-export 0.11871) and is not claimed. The drift
+was root-caused: hub kernels in the training stack persisted
+after the first train-mode forward and changed in-session KLD;
+disabling them made in-session and fresh-process KLD agree.
+With that fix, fresh base measured KLD 0.11871, perplexity
+19.931153, MMLU 684 of 1140. Two later candidates measured from
+file at KLD 0.11218 with MMLU 688 of 1140 but perplexity
+20.026070, and KLD 0.10998 with perplexity 19.918144 but MMLU
+678 of 1140, below the 686 floor. Both were rejected by the
+full gate, so the firm record stays 0.11422.
+
+Qwen3-8B. The record file is 3,768,983,619 bytes at KLD
+0.14299 from file, perplexity 18.606471086915565, MMLU 740 of
+1140, reproduced exactly in the latest session. The
+same-session Q3_K_S control measured KLD 0.10231, perplexity
+11.760281, MMLU 806 of 1140, so the real KLD gap is 0.04068.
+Entropy coding of extras freed an estimated 1,555,946 bytes
+and swap candidates reached KLD 0.13788, 0.13767, and 0.13711
+from file, but every candidate had perplexity about 1.2 worse
+than the record (19.906548790141905, 19.819759933277457, and
+19.877398590596034) and was rejected. Focused KD on the weakest
+slice also failed its gate. The 8B record therefore stays
+0.14299 and 8B remains behind Q3_K_S on KLD, perplexity, and
+MMLU at near-equal size.
+
+Tucy A Chat 4B. The final file is 1,999,928,518 bytes, 71,482
+bytes under the 2,000,000,000-byte ceiling, with 127 INT4 and
+58 dual body matrices. Canonical KLD is loop2
+0.1538685912854361 and loop4 0.14777730145464932, identity
+leakage zero on the identity screen, collapse32 and collapse64
+passed. Later swap and KD candidates that improved canonical
+KLD all leaked identity and were rejected, so this file stands.
+HKV16 KV tiering passed its measured gates; LastKV and 2KB
+token schemes were rejected as measured. Tucy phone speed and
+MLX parity are unmeasured.
+
+Tucy intelligence. Teacher and student were measured on locked
+data, MMLU 1140, GSM8K 250, IFEval 200, and tool JSON 100, at
+loop1, loop2, and loop4, greedy, temperature 0, seed 42,
+maximum 512 tokens, 10,140 of 10,140 records complete. No
+overall intelligence percent is claimed because no task
+weighting was locked in advance. Loop2: MMLU teacher 791 of
+1140, Tucy 762 of 1140, retention 96.33375474083438 percent;
+GSM8K 215 of 250 against 213 of 250, retention
+99.06976744186046 percent; IFEval 109 of 200 against 116 of
+200; tool JSON 51 of 100 against 89 of 100. A scoring audit of
+the raw outputs found zero mismatches and showed the tool JSON
+gap is format compliance only: the first JSON object was
+correct in all 100 outputs of both arms, and failures were
+extra text after the JSON, 49 teacher cases against 11 student
+cases, so no tool-ability superiority is claimed. The IFEval
+difference interval includes zero and no superiority is claimed
+there either. Loop4: MMLU 822 against 780 of 1140, retention
+94.8905109489051 percent; GSM8K 216 against 226 of 250;
+IFEval 100 against 114 of 200; tool JSON 65 against 78 of 100.
+Loop1: MMLU 744 against 686 of 1140, retention
+92.20430107526882 percent; GSM8K 207 against 195 of 250;
+IFEval 114 against 110 of 200; tool JSON 94 against 80 of 100.
+Loop2 is therefore the measured operating point: near-teacher
+MMLU and GSM8K retention in a 2 GB class file, with loop4
+trading more compute for higher teacher scores that the student
+follows only partly, and loop1 clearly weaker. One deviation is
+disclosed: batched generation text parity was 3 of 8 exact,
+below the original 6 of 8 gate, with the same batching applied
+to both arms.
+
+
+![Figure 10: Qwen3-4B firm record 0.11422, Qwen3-8B record 0.14299 against same-session Q3_K_S control 0.10231, Tucy canonical loop2 0.1538685912854361 and loop4 0.14777730145464932](figures/fig10_8b_tucy.png)
+
+![Figure 11: Tucy intelligence retention by loop and task, 10,140 of 10,140 records, no overall percent, tool JSON gap is JSON-only format compliance](figures/fig11_tucy_intelligence.png)
+
+![Figure 12: Qwen3-1.7B final file phone speed on Nothing Phone 2a, decode 7.8 sustained and 9.0 best round against Q3_K_S 8.7 and 9.8, prefill ahead](figures/fig12_phone_speed.png)
 
 ## 7. Calibration, vocabulary quantizer, and measurement integrity
 
@@ -1388,6 +1543,8 @@ number is not a defeat at equal size: it is a pure ternary model at
 lower body bpw with FP16 activations, and no equal-size, equal-eval
 comparison exists yet.
 
+![Historical figure 3: closed post-training paths, KLD change versus same-session anchor, elastic allocation and gated KD later succeeded](figures/fig3_closed_paths.png)
+
 ## 9. Discussion
 
 ### 9.1 The measured floor and the below-0.3 question
@@ -1411,25 +1568,28 @@ KLD 0.19350 (Section 6.24). Entropy coding contributed bytes,
 not quality: the entropy-only v4 file kept KLD exactly 0.17190
 while shrinking from 862,725,635 to 841,791,187 bytes.
 
-The same recipe at larger sizes produced measured files below
-the gate and below their Q3_K_S byte budgets: Qwen3-4B at
-1,863,284,886 bytes, KLD from file 0.13384, perplexity 23.4094,
-MMLU 0.5930; Qwen3-8B at 3,756,496,693 bytes, KLD from file
-0.15283, perplexity 19.1016, MMLU 0.6579 (Section 6.25),
-still behind the recorded Q3_K_S control at KLD 0.10398,
-PPL 12.0028, and MMLU 0.7123, which was not rerun
-same-session beside the final file. The
-Tucy A Chat 4B branch reached canonical held-out KLD loop2
-0.17432 and loop4 0.16797 with a real export of 1,999,511,290
-bytes (Section 6.26). Two honest limits remain. First, the
-long-term KLD target of 0.09 is still not reached at any size.
-Second, quality at equal size is not the same as a released,
-fast product: phone decode for the earlier 0.28205 file
-measured 6.4 tokens per second against Q3_K_S at 8.2 on the
-same phone, the exact packed resident file is built but its
-phone number is unmeasured, and MMLU for the final 1.7B file
-and Tucy phone and MLX parity are still missing (Sections
-6.24, 6.26, 6.27, and 10).
+The same recipe at larger sizes first produced the historical
+2026-12-27 files of Section 6.25, then the fresh-process
+records of Section 6.28: Qwen3-4B firm record KLD 0.11422
+from file, with later candidates at 0.11218 and 0.10998
+rejected by perplexity and MMLU gates; Qwen3-8B record
+3,768,983,619 bytes at KLD 0.14299, perplexity
+18.606471086915565, MMLU 740 of 1140, against a same-session
+Q3_K_S control at KLD 0.10231, perplexity 11.760281, MMLU
+806 of 1140, so 8B remains behind its rival at near-equal
+size. Tucy A Chat 4B final file is 1,999,928,518 bytes at
+canonical loop2 0.1538685912854361 and loop4
+0.14777730145464932, with intelligence measured on 10,140 of
+10,140 records and loop2 MMLU retention 96.33375474083438
+percent and GSM8K retention 99.06976744186046 percent; no
+overall intelligence percent is claimed. Two honest limits
+remain. First, the long-term KLD target of 0.09 is still not
+reached at any size. Second, quality at equal size is not the
+same as a released, fast product: final 1.7B phone decode
+7.8 tokens per second sustained and 9.0 best round still
+trails Q3_K_S at 8.7 and 9.8 although prefill is ahead, and
+Tucy phone speed and MLX parity are unmeasured (Section
+6.28).
 
 A literature review found no verified 2025 to 2026 PTQ paper
 that is near-lossless at a true total of 3 to 4 bpw on Qwen
@@ -1536,24 +1696,24 @@ yet and none is claimed.
 
 ## 10. Limitations and missing measurements
 
-- Speed is behind. Phone decode measured 6.4 tokens per second
-  for the earlier Qwen3-1.7B file at checkpoint KLD 0.28205,
-  against Q3_K_S at 8.2 on the same phone (Section 6.27). The
-  exact packed resident file and the final 0.11878 phone GGUF
-  are built, but their phone numbers are unmeasured. No speed
-  win is claimed.
-- Intelligence confirmation is incomplete at 1.7B. Perplexity
-  from the final file is 23.1654 against the teacher at
-  21.1796, and MMLU from the earlier v3 file was 0.4280 against
-  the teacher at 0.5790, but MMLU for the final 0.11878 file
-  is unmeasured, and the schema_break, thinking_burnout, and
+- Speed is still behind on decode. The final Qwen3-1.7B file
+  measured phone decode 7.8 tokens per second sustained and 9.0
+  in the best round, prefill 14 and 18, against Q3_K_S at 8.7
+  and 9.8 decode and 12 and 15 prefill (Section 6.28). Prefill
+  is ahead and decode is close, but no decode speed win is
+  claimed, and the SDT file is larger on the phone (993 MB
+  class packed GGUF against 827 MB class Q3_K_S).
+- Intelligence confirmation is measured but bounded. Final
+  Qwen3-1.7B MMLU is 546 of 1140 and perplexity
+  23.16539295869035 against the teacher at 21.179639153546212
+  (Section 6.28); the schema_break, thinking_burnout, and
   repetition_loop diagnostics still need reporting for the
-  final files. At 4B and 8B, perplexity and MMLU are measured
-  (Section 6.25), but same-session Q3_K_S controls beside
-  those exact files were not rerun, so no equal-size quality
-  win is claimed at 4B or 8B. At 8B the recorded control
-  (KLD 0.10398, PPL 12.0028, MMLU 0.7123) is ahead of the
-  final file on all three metrics.
+  final files. At 4B the firm record is KLD 0.11422 and later
+  lower-KLD candidates were rejected by perplexity and MMLU
+  gates. At 8B the same-session Q3_K_S control (KLD 0.10231,
+  PPL 11.760281, MMLU 806 of 1140) is ahead of the record file
+  (KLD 0.14299) on all three metrics, so no equal-size quality
+  win is claimed at 8B.
 - The 1.7B control comparison has caveats. The production
   controls measured alongside Section 6.24 are larger than the
   recorded 867,252,800-byte Q3_K_S reference and were measured
@@ -1561,17 +1721,22 @@ yet and none is claimed.
   int8 per-token activation quantization. The recorded Q3_K_S
   point, KLD 0.19350 at 867,252,800 bytes, is from the earlier
   matched measurement.
-- Snapshot restore is not exact. Post-KD in-session numbers
-  measured better than after restore across sessions (0.21378
-  restored as 0.22945), a second KD round was rejected for
-  failing cross-session reproduction, and the cause is not
-  established (Section 6.24). Only from-file numbers are
+- In-session measurement drift is root-caused but the rule
+  stays. Post-KD in-session numbers repeatedly measured better
+  than fresh-process file numbers, including a withdrawn 1.7B
+  claim of 0.11710 against a reproduced 0.11878391880078414 and
+  a conditional 4B candidate at 0.11096 against re-export
+  0.11871. Hub kernels persisting after train-mode forward were
+  identified as a cause and disabling them restored agreement
+  (Section 6.28). Only from-file numbers in a fresh process are
   claimed for final points.
-- Tucy is unconfirmed on device. Canonical KLD loop2 0.17432
-  and loop4 0.16797 and the 1,999,511,290-byte export are
-  measured from file, with identity leakage zero and collapse
-  passed, but phone decode speed, MLX reference parity, and
-  any Grid claim are unmeasured (Section 6.26).
+- Tucy is unconfirmed on device. The final 1,999,928,518-byte
+  file measures canonical KLD loop2 0.1538685912854361 and
+  loop4 0.14777730145464932 with identity leakage zero,
+  collapse passed, and a complete 10,140-record intelligence
+  benchmark (Section 6.28), but phone decode speed, MLX
+  reference parity, and any Grid claim are unmeasured. No
+  overall intelligence percent is claimed.
 - Held-out versus canonical disagreement is unresolved
   (Section 7.1). Checkpoint selection on held-out data is more
   honest than selection on the evaluation, but in two later
@@ -1585,8 +1750,10 @@ yet and none is claimed.
   layer plan instead of its own ranking, and CAT-Q has not
   been measured on this evaluation at equal total size.
 - The long-term target is not reached. KLD 0.09 remains out
-  of reach at every measured size; the best from-file point
-  is 0.11878 at 1.7B.
+  of reach at every measured size; the best firm from-file
+  point is 0.11422 at 4B, and 1.7B stands at
+  0.11878391880078414, a distance of 0.01878391880078414 from
+  below 0.1.
 - No model is released with this draft.
 - Compute accounting. Session costs were tracked per session
   against caps, but exact final billing, including tax, was
@@ -1607,22 +1774,25 @@ step that crossed the gate: 8 INT4 matrices reached KLD
 0.29283 (Section 6.13), and spending measured rANS slack on
 further gated elastic batches with fresh-session-gated KD
 produced a real Qwen3-1.7B file of 866,497,621 bytes at KLD
-from file 0.11878, below the recorded Q3_K_S size and KLD,
-with perplexity 23.1654 against the teacher at 21.1796
-(Section 6.24). The same recipe produced Qwen3-4B at KLD from
-file 0.13384 and Qwen3-8B at 0.15283, both below their
-Q3_K_S byte budgets with perplexity and MMLU measured
-(Section 6.25), with the 8B file still behind its recorded
-Q3_K_S control on KLD, perplexity, and MMLU, and the Tucy A Chat 4B branch reached
-canonical loop2 0.17432 and loop4 0.16797 in a
-1,999,511,290-byte export (Section 6.26). Entropy coding
+from file 0.11878391880078414 in a fresh process, below the
+recorded Q3_K_S size and KLD, with perplexity
+23.16539295869035 against the teacher at 21.179639153546212
+and MMLU 546 of 1140 (Section 6.28). The same recipe produced
+a firm Qwen3-4B record at KLD 0.11422 from file and a
+Qwen3-8B record at 0.14299, both below their Q3_K_S byte
+budgets with perplexity and MMLU measured, with the 8B file
+still behind its same-session Q3_K_S control at 0.10231 on
+KLD, perplexity, and MMLU, and Tucy A Chat 4B reached
+canonical loop2 0.1538685912854361 and loop4
+0.14777730145464932 in a 1,999,928,518-byte final file with a
+complete intelligence benchmark (Section 6.28). Entropy coding
 contributed bytes only and is never credited with quality.
 
-The honest limits are equally clear. Phone decode at 6.4
-tokens per second still trails Q3_K_S at 8.2, the packed
-resident phone number is unmeasured, MMLU for the final 1.7B
-file and Tucy device parity are missing, snapshot restore
-after KD is not exact and its cause is unknown, and the 0.09
+The honest limits are equally clear. Phone decode at 7.8
+tokens per second sustained and 9.0 in the best round still
+trails Q3_K_S at 8.7 and 9.8, although prefill is ahead; Tucy
+phone speed and MLX parity are unmeasured; lower-KLD Qwen
+candidates keep failing perplexity or MMLU gates; and the 0.09
 long-term KLD target is not reached. No model is released
 with this draft. The image-model branch remains future work
 after the text confirmation and speed measurements above.
